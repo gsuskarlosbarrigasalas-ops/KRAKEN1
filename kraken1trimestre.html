@@ -1,0 +1,2045 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Misión Cabo Peñas • Nivel Inicial y Nivel Experto (DUA)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: Verdana, 'Segoe UI', Tahoma, Geneva, sans-serif;
+      background: radial-gradient(circle at top, #0c4a6e 0%, #082f49 50%, #041527 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      line-height: 1.6;
+      letter-spacing: 0.02em;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
+      letter-spacing: 0.03em;
+    }
+    .wood-panel {
+      background: linear-gradient(135deg, #78350f 0%, #92400e 50%, #78350f 100%);
+      border: 4px solid #451a03;
+      box-shadow: inset 0 2px 4px rgba(255,255,255,0.2), 0 8px 16px rgba(0,0,0,0.4);
+    }
+    .tts-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background-color: #f59e0b;
+      color: #082f49;
+      font-weight: 700;
+      padding: 0.35rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      border: 2px solid #fef3c7;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+      transition: transform 0.15s, background-color 0.15s;
+      cursor: pointer;
+    }
+    .tts-btn:hover { background-color: #fbbf24; transform: scale(1.04); }
+    .hint-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background-color: #0284c7;
+      color: #ffffff;
+      font-weight: 700;
+      padding: 0.35rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      border: 2px solid #7dd3fc;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+      transition: transform 0.15s, background-color 0.15s;
+      cursor: pointer;
+    }
+    .hint-btn:hover { background-color: #0369a1; transform: scale(1.04); }
+    .hint-box {
+      padding: 0.75rem 1rem;
+      border-radius: 0.75rem;
+      background-color: rgba(2, 132, 199, 0.28);
+      border: 2px dashed #38bdf8;
+      color: #e0f2fe;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+    .hint-box-2 {
+      padding: 0.75rem 1rem;
+      border-radius: 0.75rem;
+      background-color: rgba(245, 158, 11, 0.22);
+      border: 2px dashed #fbbf24;
+      color: #fef3c7;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+    .dua-option {
+      border: 3px solid #0284c7;
+      background-color: #082f49;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+    .dua-option:hover { border-color: #fbbf24; background-color: #0c4a6e; }
+    .dua-option.selected {
+      border-color: #38bdf8;
+      background-color: #0369a1;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.4);
+    }
+    .dua-option.correct {
+      border-color: #34d399 !important;
+      background-color: #064e3b !important;
+      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.5) !important;
+    }
+    .dua-option.wrong {
+      border-color: #fb7185 !important;
+      background-color: #881337 !important;
+      box-shadow: 0 0 0 3px rgba(251, 113, 133, 0.5) !important;
+    }
+    /* Plantilla de operaciones matemáticas */
+    .math-grid-cell {
+      width: 2.6rem;
+      height: 2.6rem;
+      text-align: center;
+      font-weight: 800;
+      font-size: 1.2rem;
+      border-radius: 0.5rem;
+      background-color: #082f49;
+      border: 2px solid #38bdf8;
+      color: #ffffff;
+    }
+    .math-grid-cell:focus {
+      outline: none;
+      border-color: #fbbf24;
+      background-color: #0c4a6e;
+    }
+    @keyframes sonarPulse {
+      0% { transform: scale(0.4); opacity: 0.9; }
+      100% { transform: scale(2.4); opacity: 0; }
+    }
+    .sonar-wave { animation: sonarPulse 2s infinite ease-out; }
+    @media print {
+      body * { visibility: hidden; }
+      #certificate-card, #certificate-card * { visibility: visible; }
+      #certificate-card {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        box-shadow: none !important;
+        border: 6px solid #0284c7 !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="p-3 md:p-6 select-none">
+
+  <!-- BARRA SUPERIOR: AVATAR, PROGRESO, VOZ Y CRONÓMETRO -->
+  <header id="game-header" class="hidden max-w-5xl mx-auto mb-6 wood-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <span id="header-avatar" class="text-4xl bg-sky-900 p-2 rounded-full border-2 border-amber-400">🐳</span>
+      <div>
+        <div class="text-xs uppercase tracking-wider text-amber-300 font-bold">Explorador / Exploradora</div>
+        <div class="font-display text-lg font-bold text-white"><span id="header-name">Jugador</span> • <span id="header-level">Nivel Inicial</span></div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 bg-sky-950/90 px-4 py-2 rounded-xl border-2 border-sky-600">
+      <span class="text-xs font-bold text-sky-200 mr-1">RETO:</span>
+      <div id="step-indicators" class="flex gap-1.5"></div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3">
+      <button type="button" onclick="stopSpeech()" class="bg-sky-900 hover:bg-sky-800 border-2 border-sky-400 text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1">
+        🔇 Parar voz
+      </button>
+      <div class="bg-amber-500/20 border-2 border-amber-400 px-3 py-1 rounded-xl text-center">
+        <div class="text-[10px] uppercase text-amber-200 font-bold">Puntos</div>
+        <div id="header-score" class="font-display text-xl font-bold text-amber-300">0</div>
+      </div>
+      <div class="bg-rose-950/90 border-2 border-rose-400 px-3 py-1 rounded-xl text-center">
+        <div class="text-[10px] uppercase text-rose-200 font-bold">Tiempo</div>
+        <div id="timer-display" class="font-display text-xl font-bold text-white">35:00</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto">
+
+    <!-- PANTALLA 0: BIENVENIDA Y SELECCIÓN DE NIVEL -->
+    <section id="screen-start" class="bg-sky-950/95 border-4 border-amber-400 rounded-3xl p-6 md:p-10 shadow-2xl">
+      <div class="text-center mb-8">
+        <div class="flex justify-center items-center gap-3 mb-3 flex-wrap">
+          <span class="bg-amber-400 text-sky-950 font-extrabold text-xs uppercase tracking-widest px-4 py-1.5 rounded-full">
+            Proyecto Asturias • Misión Marítima DUA (30-35 min)
+          </span>
+          <button type="button" onclick="speakText('Bienvenido a la misión El Misterio del Kraken. Sube al barco pesquero asturiano Cabo Peñas. Supera 6 retos variados sobre el barco, el fondo marino y los 5 océanos. Escribe tu nombre, elige Nivel Inicial o Nivel Experto y escoge tu avatar para comenzar.')" class="tts-btn">
+            🔊 Escuchar bienvenida
+          </button>
+        </div>
+
+        <h1 class="text-3xl md:text-5xl font-bold text-amber-300 drop-shadow mb-4">
+          ⚓ El Misterio del Kraken 🦑
+        </h1>
+
+        <div class="bg-sky-900/80 border-2 border-sky-400 rounded-2xl p-5 max-w-2xl mx-auto text-left space-y-2 text-base md:text-lg">
+          <p>🚢 Vas a embarcar en el pesquero asturiano <strong>"Cabo Peñas"</strong>.</p>
+          <p>🎯 Supera <strong>6 retos</strong> (barco, laberinto, sonar, sopa de letras, puzle y océanos) en unos <strong>30-35 minutos</strong>.</p>
+          <p>💡 Si te atascas, tienes <strong>pistas progresivas</strong> y plantillas de ayuda.</p>
+          <p>🌍 Al terminar, recibirás tu <strong>Carnet Oficial</strong> y podrás explorar los océanos en <strong>Google Earth</strong>.</p>
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6 bg-sky-900/60 p-6 rounded-2xl border-2 border-sky-700 mb-8">
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-amber-300 font-bold text-lg">1. ✏️ Escribe tu nombre:</label>
+            <button type="button" onclick="speakText('Paso 1. Escribe tu nombre y elige entre Nivel Inicial o Nivel Experto.')" class="tts-btn">🔊 Escuchar</button>
+          </div>
+          <input id="input-name" type="text" placeholder="Ejemplo: Marcos o Sofía" class="w-full px-4 py-3.5 rounded-xl bg-sky-950 border-2 border-sky-400 text-white text-lg font-bold focus:outline-none focus:border-amber-400" />
+          
+          <label class="block text-amber-300 font-bold text-lg mt-5 mb-2">2. 🧭 Elige tu nivel de misión:</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button type="button" onclick="selectLevel('inicial'); speakText('Has elegido Nivel Inicial. Lectura fácil y retos guiados.')" id="btn-level-inicial" class="p-3.5 rounded-xl font-bold text-left border-2 border-amber-400 bg-amber-500 text-sky-950 transition">
+              <div class="text-lg">🌱 Nivel Inicial</div>
+              <div class="text-xs font-semibold opacity-90">Lectura fácil, retos guiados y apoyos visuales.</div>
+            </button>
+            <button type="button" onclick="selectLevel('experto'); speakText('Has elegido Nivel Experto. Vocabulario marinero avanzado y mayores desafíos.')" id="btn-level-experto" class="p-3.5 rounded-xl font-bold text-left border-2 border-sky-500 bg-sky-950 text-sky-200 hover:border-amber-400 transition">
+              <div class="text-lg">🧭 Nivel Experto</div>
+              <div class="text-xs font-semibold opacity-90">Vocabulario técnico y desafíos ampliados.</div>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-amber-300 font-bold text-lg">3. 🖼️ Elige tu avatar marino:</label>
+            <button type="button" onclick="speakText('Paso 3. Toca el dibujo marino que más te guste para tu carnet.')" class="tts-btn">🔊 Escuchar</button>
+          </div>
+          <div class="grid grid-cols-3 gap-3" id="avatar-selector">
+            <button type="button" onclick="selectAvatar('🐳', this); speakText('Cachalote')" class="avatar-opt p-3 rounded-xl bg-amber-500/30 border-2 border-amber-400 text-center transition">
+              <div class="text-4xl mb-1">🐳</div>
+              <div class="text-sm font-bold">Cachalote</div>
+            </button>
+            <button type="button" onclick="selectAvatar('🦑', this); speakText('Calamar gigante')" class="avatar-opt p-3 rounded-xl bg-sky-950 border-2 border-sky-600 text-center hover:border-amber-400 transition">
+              <div class="text-4xl mb-1">🦑</div>
+              <div class="text-sm font-bold">Calamar</div>
+            </button>
+            <button type="button" onclick="selectAvatar('🐬', this); speakText('Delfín')" class="avatar-opt p-3 rounded-xl bg-sky-950 border-2 border-sky-600 text-center hover:border-amber-400 transition">
+              <div class="text-4xl mb-1">🐬</div>
+              <div class="text-sm font-bold">Delfín</div>
+            </button>
+            <button type="button" onclick="selectAvatar('🐢', this); speakText('Tortuga marina')" class="avatar-opt p-3 rounded-xl bg-sky-950 border-2 border-sky-600 text-center hover:border-amber-400 transition">
+              <div class="text-4xl mb-1">🐢</div>
+              <div class="text-sm font-bold">Tortuga</div>
+            </button>
+            <button type="button" onclick="selectAvatar('🦈', this); speakText('Tiburón')" class="avatar-opt p-3 rounded-xl bg-sky-950 border-2 border-sky-600 text-center hover:border-amber-400 transition">
+              <div class="text-4xl mb-1">🦈</div>
+              <div class="text-sm font-bold">Tiburón</div>
+            </button>
+            <button type="button" onclick="selectAvatar('⛵', this); speakText('Barco pesquero')" class="avatar-opt p-3 rounded-xl bg-sky-950 border-2 border-sky-600 text-center hover:border-amber-400 transition">
+              <div class="text-4xl mb-1">⛵</div>
+              <div class="text-sm font-bold">Barco</div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center">
+        <button onclick="startGame()" class="bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-sky-950 font-display text-2xl font-bold px-10 py-4 rounded-2xl shadow-lg transform hover:scale-105 transition">
+          🚢 ¡EMPEZAR LA AVENTURA!
+        </button>
+        <p id="start-error" class="text-rose-300 font-bold text-lg mt-3 hidden">⚠️ ¡Falta tu nombre! Escríbelo arriba para subir al barco.</p>
+      </div>
+    </section>
+
+    <!-- RETO 1: EL BARCO PESQUERO Y MANIOBRAS -->
+    <section id="step-1" class="hidden bg-sky-950/95 border-4 border-teal-400 rounded-3xl p-6 md:p-8 shadow-2xl">
+      <div class="flex flex-wrap justify-between items-center gap-3 mb-4 border-b-2 border-sky-800 pb-4">
+        <div>
+          <span class="bg-teal-400 text-sky-950 text-xs font-extrabold px-3 py-1 rounded-full uppercase">Reto 1 de 6 • El Barco Pesquero</span>
+          <h2 class="text-2xl md:text-3xl font-bold text-amber-300 mt-1">🚢 Conoce el barco "Cabo Peñas"</h2>
+        </div>
+        <button type="button" onclick="speakStep1Intro()" class="tts-btn">🔊 Escuchar instrucciones</button>
+      </div>
+
+      <!-- Esquema visual del barco (adaptado según nivel) -->
+      <div class="bg-sky-900/80 rounded-2xl p-4 mb-6 border-2 border-sky-500">
+        <div class="flex justify-between items-center mb-2 flex-wrap gap-2">
+          <span class="font-bold text-amber-300" id="r1-map-title">🗺️ Esquema del barco:</span>
+          <button type="button" onclick="speakBoatMap()" class="tts-btn">🔊 Escuchar esquema</button>
+        </div>
+        <svg viewBox="0 0 640 210" class="w-full max-w-2xl mx-auto h-auto">
+          <path d="M0 165 Q 80 150 160 165 T 320 165 T 480 165 T 640 165 L 640 210 L 0 210 Z" fill="#0284c7" opacity="0.6"/>
+          <path d="M110 115 L490 115 L540 160 L130 160 Z" fill="#1e3a8a" stroke="#f8fafc" stroke-width="3"/>
+          <circle cx="310" cy="138" r="12" fill="#ef4444" stroke="#fff" stroke-width="2"/>
+          <rect x="190" y="60" width="100" height="55" rx="8" fill="#f8fafc" stroke="#1e293b" stroke-width="3"/>
+          <rect x="205" y="72" width="28" height="22" fill="#38bdf8"/>
+          <rect x="245" y="72" width="28" height="22" fill="#38bdf8"/>
+          <line x1="370" y1="20" x2="370" y2="115" stroke="#f59e0b" stroke-width="6"/>
+          <line x1="290" y1="65" x2="370" y2="30" stroke="#cbd5e1" stroke-width="2"/>
+          <line x1="370" y1="30" x2="490" y2="115" stroke="#cbd5e1" stroke-width="2"/>
+          <!-- Etiquetas dinámicas según nivel -->
+          <rect x="485" y="80" width="135" height="30" rx="8" fill="#f59e0b"/>
+          <text id="svg-label-front" x="552" y="100" text-anchor="middle" fill="#082f49" font-weight="bold" font-size="13">➡️ DELANTE: PROA</text>
+          <rect x="15" y="80" width="135" height="30" rx="8" fill="#f59e0b"/>
+          <text id="svg-label-back" x="82" y="100" text-anchor="middle" fill="#082f49" font-weight="bold" font-size="13">⬅️ DETRÁS: POPA</text>
+          <rect x="160" y="20" width="165" height="30" rx="8" fill="#38bdf8"/>
+          <text id="svg-label-top" x="242" y="40" text-anchor="middle" fill="#082f49" font-weight="bold" font-size="13">🧠 PUENTE MANDO</text>
+        </svg>
+      </div>
+
+      <!-- Contenedor dinámico de preguntas del Reto 1 -->
+      <div id="r1-questions-container" class="space-y-6 mb-6"></div>
+
+      <!-- Caja de pista/resolución progresiva del Reto 1 -->
+      <div id="r1-progressive-panel" class="hidden space-y-3 mb-4">
+        <div id="r1-hint1-box" class="hint-box hidden"></div>
+        <div id="r1-hint2-box" class="hint-box-2 hidden"></div>
+        <div id="r1-rescue-actions" class="hidden flex flex-wrap gap-3 pt-1">
+          <button type="button" onclick="autoSolveStep1()" class="bg-amber-400 hover:bg-amber-300 text-sky-950 font-bold px-4 py-2.5 rounded-xl shadow">
+            🪄 Resolver actividad
+          </button>
+          <button type="button" onclick="goToStep(2)" class="bg-sky-700 hover:bg-sky-600 text-white font-bold px-4 py-2.5 rounded-xl border border-sky-400">
+            ⏭️ Pasar a la siguiente actividad
+          </button>
+        </div>
+      </div>
+
+      <div id="r1-feedback" class="hidden p-4 rounded-xl mb-4 font-bold text-lg"></div>
+      <div class="flex justify-end">
+        <button onclick="checkStep1()" class="bg-teal-400 hover:bg-teal-300 text-sky-950 font-display text-xl font-bold px-8 py-4 rounded-2xl shadow-lg transition">
+          ✅ Comprobar y pasar al Reto 2 ➡️
+        </button>
+      </div>
+    </section>
+
+    <!-- RETO 2: LABERINTO SUBMARINO -->
+    <section id="step-2" class="hidden bg-sky-950/95 border-4 border-cyan-400 rounded-3xl p-6 md:p-8 shadow-2xl">
+      <div class="flex flex-wrap justify-between items-center gap-3 mb-4 border-b-2 border-sky-800 pb-4">
+        <div>
+          <span class="bg-cyan-400 text-sky-950 text-xs font-extrabold px-3 py-1 rounded-full uppercase">Reto 2 de 6 • Laberinto Submarino</span>
+          <h2 class="text-2xl md:text-3xl font-bold text-amber-300 mt-1">🐳 Baja hasta el Calamar Gigante 🦑</h2>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="handleMazeHintClick()" class="hint-btn">
+            💡 Pedir pista (<span id="maze-hint-count">1</span>/2)
+          </button>
+          <button type="button" onclick="speakText('Reto 2. Laberinto submarino. Guía al cachalote hasta el calamar gigante esquivando rocas y plásticos. Si chocas tres veces o pides ayuda, te mostraremos el camino seguro.')" class="tts-btn">
+            🔊 Escuchar instrucciones
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-sky-900/70 p-4 rounded-2xl border-2 border-cyan-600 mb-6 text-base md:text-lg">
+        <p>🎯 <strong>Tu misión:</strong> Lleva al <strong>Cachalote (🐳)</strong> hasta el <strong>Calamar Gigante (🦑)</strong> en el abismo.</p>
+        <p>🚫 <strong>Cuidado:</strong> Esquiva las rocas (🪨) y los residuos plásticos (🧴).</p>
+        <div id="maze-rescue-bar" class="hidden mt-3 pt-3 border-t border-cyan-700 flex flex-wrap items-center gap-3">
+          <span class="text-amber-300 font-bold text-sm">¿Necesitas ayuda para avanzar?</span>
+          <button type="button" onclick="autoSolveMaze()" class="bg-amber-400 hover:bg-amber-300 text-sky-950 font-bold text-sm px-3.5 py-2 rounded-xl">
+            🪄 Resolver laberinto
+          </button>
+          <button type="button" onclick="goToStep(3)" class="bg-sky-700 hover:bg-sky-600 text-white font-bold text-sm px-3.5 py-2 rounded-xl border border-sky-400">
+            ⏭️ Pasar al Reto 3
+          </button>
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-6 items-center">
+        <div class="md:col-span-2 flex flex-col items-center bg-slate-950 p-4 rounded-2xl border-2 border-cyan-400">
+          <div id="maze-grid" class="grid grid-cols-10 gap-1 bg-sky-950 p-2 rounded-xl"></div>
+          <div class="mt-4 grid grid-cols-3 gap-2 w-48">
+            <div></div>
+            <button onclick="movePlayer(0, -1)" class="bg-cyan-500 hover:bg-cyan-400 text-sky-950 p-3.5 rounded-xl font-bold text-2xl shadow">⬆️</button>
+            <div></div>
+            <button onclick="movePlayer(-1, 0)" class="bg-cyan-500 hover:bg-cyan-400 text-sky-950 p-3.5 rounded-xl font-bold text-2xl shadow">⬅️</button>
+            <button onclick="movePlayer(0, 1)" class="bg-cyan-500 hover:bg-cyan-400 text-sky-950 p-3.5 rounded-xl font-bold text-2xl shadow">⬇️</button>
+            <button onclick="movePlayer(1, 0)" class="bg-cyan-500 hover:bg-cyan-400 text-sky-950 p-3.5 rounded-xl font-bold text-2xl shadow">➡️</button>
+          </div>
+        </div>
+
+        <div class="space-y-3 text-base">
+          <div class="flex justify-between items-center">
+            <h3 class="font-display text-lg text-amber-300 font-bold">🌊 Zonas del océano:</h3>
+            <button type="button" onclick="speakText('Zonas del océano. Zona fótica con luz de 0 a 200 metros. Zona batial con penumbra de 200 a 1.000 metros. Zona abisal sin luz a más de 1.000 metros.')" class="tts-btn">🔊</button>
+          </div>
+          <div class="p-3 rounded-xl bg-sky-500/30 border-2 border-sky-400">
+            <strong>☀️ 1. Zona con Luz (0 - 200 m):</strong><br>Viven delfines y bancos de peces.
+          </div>
+          <div class="p-3 rounded-xl bg-blue-700/40 border-2 border-blue-400">
+            <strong>🌗 2. Zona de Penumbra (200 - 1.000 m):</strong><br>Apenas llega la luz solar.
+          </div>
+          <div class="p-3 rounded-xl bg-indigo-950 border-2 border-amber-400">
+            <strong>🌑 3. Zona Abisal (1.000 - 3.000 m):</strong><br>Oscuridad total. Hábitat del calamar gigante.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RETO 3: DOCUMENTAL / SONAR + PREGUNTAS -->
+    <section id="step-3" class="hidden bg-sky-950/95 border-4 border-amber-400 rounded-3xl p-6 md:p-8 shadow-2xl">
+      <div class="flex flex-wrap justify-between items-center gap-3 mb-4 border-b-2 border-sky-800 pb-4">
+        <div>
+          <span class="bg-amber-400 text-sky-950 text-xs font-extrabold px-3 py-1 rounded-full uppercase">Reto 3 de 6 • Documental y Radar</span>
+          <h2 class="text-2xl md:text-3xl font-bold text-amber-300 mt-1">📡 El Duelo en el Fondo del Mar</h2>
+        </div>
+        <button type="button" onclick="speakText('Reto 3. El duelo en el fondo del mar. Pulsa los tres botones del documental para ver y escuchar cómo interactúan el cachalote y el calamar gigante. Después responde a las preguntas.')" class="tts-btn">
+          🔊 Escuchar instrucciones
+        </button>
+      </div>
+
+      <div id="media-sim" class="bg-slate-950 border-2 border-emerald-400 rounded-2xl p-6 mb-6 relative overflow-hidden">
+        <div class="grid md:grid-cols-2 gap-6 items-center">
+          <div class="h-56 bg-gradient-to-b from-sky-950 to-black rounded-xl border-2 border-emerald-700 relative flex items-center justify-around p-4 overflow-hidden">
+            <div id="sonar-ping" class="hidden absolute left-1/3 w-16 h-16 rounded-full border-4 border-amber-400 sonar-wave"></div>
+            <div class="text-center z-10">
+              <div id="sim-whale" class="text-6xl transition-transform duration-500">🐳</div>
+              <div class="text-sm font-bold text-sky-300 mt-2">Cachalote<br>(Depredador)</div>
+            </div>
+            <div id="sim-action-badge" class="bg-emerald-950 border-2 border-emerald-400 text-emerald-300 text-sm font-bold px-3 py-2 rounded-xl text-center z-10">
+              👈 Pulsa una escena
+            </div>
+            <div class="text-center z-10">
+              <div id="sim-squid" class="text-6xl transition-transform duration-500">🦑</div>
+              <div class="text-sm font-bold text-rose-300 mt-2">Calamar<br>(Cefalópodo)</div>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <button onclick="playDocScene(1)" class="w-full text-left p-3.5 rounded-xl bg-sky-900 hover:bg-sky-800 border-2 border-sky-500 transition">
+              <div class="font-bold text-amber-300 text-lg">🔊 Escena 1: Ecolocalización y ondas</div>
+              <div class="text-sm text-sky-100">Toca aquí para ver y escuchar.</div>
+            </button>
+            <button onclick="playDocScene(2)" class="w-full text-left p-3.5 rounded-xl bg-sky-900 hover:bg-sky-800 border-2 border-sky-500 transition">
+              <div class="font-bold text-rose-300 text-lg">⭕ Escena 2: Ventosas dentadas</div>
+              <div class="text-sm text-sky-100">Toca aquí para ver y escuchar.</div>
+            </button>
+            <button onclick="playDocScene(3)" class="w-full text-left p-3.5 rounded-xl bg-sky-900 hover:bg-sky-800 border-2 border-sky-500 transition">
+              <div class="font-bold text-emerald-300 text-lg">🔬 Escena 3: Evidencias científicas</div>
+              <div class="text-sm text-sky-100">Toca aquí para ver y escuchar.</div>
+            </button>
+            <div id="doc-caption" class="p-4 rounded-xl bg-emerald-950 border-2 border-emerald-400 text-base text-emerald-100 font-bold">
+              👆 Toca cada botón de arriba para escuchar la explicación científica.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="r3-questions-container" class="space-y-6 mb-6"></div>
+
+      <!-- Caja de pista/resolución progresiva del Reto 3 -->
+      <div id="r3-progressive-panel" class="hidden space-y-3 mb-4">
+        <div id="r3-hint1-box" class="hint-box hidden"></div>
+        <div id="r3-hint2-box" class="hint-box-2 hidden"></div>
+        <div id="r3-rescue-actions" class="hidden flex flex-wrap gap-3 pt-1">
+          <button type="button" onclick="autoSolveStep3()" class="bg-amber-400 hover:bg-amber-300 text-sky-950 font-bold px-4 py-2.5 rounded-xl shadow">
+            🪄 Resolver actividad
+          </button>
+          <button type="button" onclick="goToStep(4)" class="bg-sky-700 hover:bg-sky-600 text-white font-bold px-4 py-2.5 rounded-xl border border-sky-400">
+            ⏭️ Pasar a la siguiente actividad
+          </button>
+        </div>
+      </div>
+
+      <div id="r3-feedback" class="hidden p-4 rounded-xl mb-4 font-bold text-lg"></div>
+      <div class="flex justify-end">
+        <button onclick="checkStep3()" class="bg-amber-400 hover:bg-amber-300 text-sky-950 font-display text-xl font-bold px-8 py-4 rounded-2xl shadow-lg transition">
+          ✅ Comprobar y pasar al Reto 4 ➡️
+        </button>
+      </div>
+    </section>
+
+    <!-- RETO 4: SOPA DE LETRAS -->
+    <section id="step-4" class="hidden bg-sky-950/95 border-4 border-emerald-400 rounded-3xl p-6 md:p-8 shadow-2xl">
+      <div class="flex flex-wrap justify-between items-center gap-3 mb-4 border-b-2 border-sky-800 pb-4">
+        <div>
+          <span class="bg-emerald-400 text-sky-950 text-xs font-extrabold px-3 py-1 rounded-full uppercase">Reto 4 de 6 • Sopa de Letras</span>
+          <h2 class="text-2xl md:text-3xl font-bold text-amber-300 mt-1">🔤 Busca las Palabras del Mar</h2>
+        </div>
+        <button type="button" onclick="speakText('Reto 4. Sopa de letras. Toca la primera letra de una palabra de la lista y después toca su última letra. Si te equivocas 3 veces o pulsas la bombilla azul, recibirás pistas o podrás resolverla.')" class="tts-btn">
+          🔊 Escuchar instrucciones
+        </button>
+      </div>
+
+      <div class="bg-sky-900/70 p-4 rounded-2xl border-2 border-emerald-500 mb-6 text-base md:text-lg">
+        <p>👉 <strong>Cómo jugar:</strong> Toca la <strong>primera letra</strong> y luego la <strong>última letra</strong> de cada palabra.</p>
+        <p>💡 Pulsa <strong>💡</strong> junto a una palabra para recibir pista (1.º letra inicial, 2.º letra inicial y final).</p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-6 items-start">
+        <div class="md:col-span-2 flex justify-center bg-slate-950 p-4 rounded-2xl border-2 border-emerald-400 overflow-x-auto">
+          <div id="wordsearch-grid" class="grid gap-1"></div>
+        </div>
+
+        <div class="bg-sky-900/70 p-5 rounded-2xl border-2 border-sky-600">
+          <h3 class="font-display text-lg text-amber-300 font-bold mb-3">📋 Palabras (💡 Pista / 🔊 Oír):</h3>
+          <ul id="word-list" class="space-y-2.5 font-bold text-base"></ul>
+          <p id="ws-hint-text" class="mt-3 text-sm text-sky-200 font-bold hidden bg-sky-950 p-2.5 rounded-xl border border-sky-500"></p>
+          <div id="ws-rescue-bar" class="hidden mt-4 pt-3 border-t border-sky-700 space-y-2">
+            <button type="button" onclick="autoSolveWordSearch()" class="w-full bg-amber-400 hover:bg-amber-300 text-sky-950 font-bold text-sm px-3 py-2 rounded-xl">
+              🪄 Resolver sopa de letras
+            </button>
+            <button type="button" onclick="goToStep(5)" class="w-full bg-sky-700 hover:bg-sky-600 text-white font-bold text-sm px-3 py-2 rounded-xl border border-sky-400">
+              ⏭️ Pasar al Reto 5
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end mt-6">
+        <button id="btn-step4-next" onclick="goToStep(5)" class="hidden bg-emerald-400 hover:bg-emerald-300 text-sky-950 font-display text-xl font-bold px-8 py-4 rounded-2xl shadow-lg transition">
+          🎉 ¡Genial! Pasar al Reto 5 ➡️
+        </button>
+      </div>
+    </section>
+
+    <!-- RETO 5: PUZLE VISUAL -->
+    <section id="step-5" class="hidden bg-sky-950/95 border-4 border-purple-400 rounded-3xl p-6 md:p-8 shadow-2xl">
+      <div class="flex flex-wrap justify-between items-center gap-3 mb-4 border-b-2 border-sky-800 pb-4">
+        <div>
+          <span class="bg-purple-400 text-sky-950 text-xs font-extrabold px-3 py-1 rounded-full uppercase">Reto 5 de 6 • Puzle Visual</span>
+          <h2 class="text-2xl md:text-3xl font-bold text-amber-300 mt-1">🧩 Ordena las Capas del Océano</h2>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="handlePuzzleHint()" class="hint-btn">
+            💡 Pedir pista
+          </button>
+          <button type="button" onclick="speakText('Reto 5. Ordena la imagen del océano. Toca una pieza y después otra para intercambiarlas de lugar hasta ordenarlas todas del 1 al final.')" class="tts-btn">
+            🔊 Escuchar instrucciones
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-sky-900/70 p-4 rounded-2xl border-2 border-purple-400 mb-6 text-base md:text-lg">
+        <p>🔄 Toca <strong>una pieza</strong> y luego toca <strong>otra pieza</strong> para cambiarlas de sitio.</p>
+        <p>✅ Las piezas bien colocadas muestran un borde verde y el símbolo ✅.</p>
+        <div id="puzzle-rescue-bar" class="hidden mt-3 pt-3 border-t border-purple-500 flex flex-wrap gap-3">
+          <button type="button" onclick="autoSolvePuzzle()" class="bg-amber-400 hover:bg-amber-300 text-sky-950 font-bold text-sm px-3.5 py-2 rounded-xl">
+            🪄 Resolver puzle completo
+          </button>
+          <button type="button" onclick="goToStep(6)" class="bg-sky-700 hover:bg-sky-600 text-white font-bold text-sm px-3.5 py-2 rounded-xl border border-sky-400">
+            ⏭️ Pasar al Reto 6
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-col md:flex-row items-center justify-center gap-8 my-4">
+        <div id="puzzle-board" class="grid grid-cols-3 gap-2 bg-slate-950 p-3 rounded-2xl border-4 border-purple-400 w-80"></div>
+
+        <div class="bg-sky-900/80 p-5 rounded-2xl border-2 border-sky-500 max-w-xs text-center">
+          <div class="text-amber-300 font-bold text-lg mb-2">👀 Modelo correcto:</div>
+          <div id="puzzle-reference-grid" class="grid grid-cols-3 gap-1.5 text-sm font-bold bg-sky-950 p-3 rounded-xl border border-sky-600 mb-3"></div>
+          <p id="puzzle-msg" class="text-base text-purple-200 font-bold">Toca dos piezas para cambiarlas.</p>
+        </div>
+      </div>
+
+      <div class="flex justify-end mt-4">
+        <button id="btn-step5-next" onclick="goToStep(6)" class="hidden bg-purple-400 hover:bg-purple-300 text-sky-950 font-display text-xl font-bold px-8 py-4 rounded-2xl shadow-lg transition">
+          🎉 ¡Puzle listo! Ir al Reto Final ➡️
+        </button>
+      </div>
+    </section>
+
+    <!-- RETO 6: LOS 5 OCÉANOS Y PLANTILLAS DE OPERACIONES -->
+    <section id="step-6" class="hidden bg-sky-950/95 border-4 border-amber-400 rounded-3xl p-6 md:p-8 shadow-2xl">
+      <div class="flex flex-wrap justify-between items-center gap-3 mb-4 border-b-2 border-sky-800 pb-4">
+        <div>
+          <span class="bg-amber-400 text-sky-950 text-xs font-extrabold px-3 py-1 rounded-full uppercase">Reto 6 de 6 • Prueba Final</span>
+          <h2 class="text-2xl md:text-3xl font-bold text-amber-300 mt-1">🌍 Los 5 Océanos y Plantillas de Cálculo</h2>
+        </div>
+        <button type="button" onclick="speakText('Reto 6 y último. Responde sobre los océanos del mundo y utiliza las plantillas visuales de unidades, decenas, centenas y suma sucesiva para resolver las operaciones.')" class="tts-btn">
+          🔊 Escuchar instrucciones
+        </button>
+      </div>
+
+      <div id="r6-questions-container" class="space-y-6 mb-6"></div>
+
+      <!-- Caja de pista/resolución progresiva del Reto 6 -->
+      <div id="r6-progressive-panel" class="hidden space-y-3 mb-4">
+        <div id="r6-hint1-box" class="hint-box hidden"></div>
+        <div id="r6-hint2-box" class="hint-box-2 hidden"></div>
+        <div id="r6-rescue-actions" class="hidden flex flex-wrap gap-3 pt-1">
+          <button type="button" onclick="autoSolveStep6()" class="bg-amber-400 hover:bg-amber-300 text-sky-950 font-bold px-4 py-2.5 rounded-xl shadow">
+            🪄 Resolver actividad
+          </button>
+          <button type="button" onclick="finishWithCertificate()" class="bg-sky-700 hover:bg-sky-600 text-white font-bold px-4 py-2.5 rounded-xl border border-sky-400">
+            ⏭️ Finalizar y ver Carnet
+          </button>
+        </div>
+      </div>
+
+      <div id="r6-feedback" class="hidden p-4 rounded-xl mb-4 font-bold text-lg"></div>
+      <div class="flex justify-end">
+        <button onclick="checkStep6()" class="bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-sky-950 font-display text-2xl font-bold px-8 py-4 rounded-2xl shadow-xl transform hover:scale-105 transition">
+          🏆 ¡CONSEGUIR MI CARNET!
+        </button>
+      </div>
+    </section>
+
+    <!-- PANTALLA FINAL: CARNET OFICIAL + ENLACE A GOOGLE EARTH -->
+    <section id="screen-certificate" class="hidden flex flex-col items-center">
+      <div class="text-center mb-6 no-print">
+        <h2 class="text-3xl md:text-4xl font-bold text-amber-300 mb-2">🎉 ¡MISIÓN COMPLETADA! 🎉</h2>
+        <button type="button" onclick="speakText('¡Felicidades! Has superado la misión del barco Cabo Peñas. Ya tienes tu Carnet Oficial de Experto en Naturaleza. Ahora puedes pulsar el botón de Google Earth para descubrir los océanos y mares del mundo, o volver a jugar.')" class="tts-btn">
+          🔊 Escuchar felicitación
+        </button>
+      </div>
+
+      <div id="certificate-card" class="w-full max-w-2xl bg-gradient-to-br from-sky-50 via-white to-cyan-100 text-slate-900 rounded-3xl border-8 border-amber-500 shadow-2xl overflow-hidden">
+        <div class="bg-gradient-to-r from-sky-900 via-blue-800 to-teal-800 text-white p-5 flex items-center justify-between border-b-4 border-amber-400">
+          <div class="flex items-center gap-3">
+            <span class="text-4xl">⚓</span>
+            <div>
+              <div class="text-xs uppercase tracking-widest text-amber-300 font-extrabold">Proyecto Asturias • Exploración Marina</div>
+              <h3 class="font-display text-xl md:text-2xl font-bold tracking-wide">CARNET DE EXPERTO/A EN NATURALEZA</h3>
+            </div>
+          </div>
+          <span class="bg-amber-400 text-sky-950 text-xs font-black px-3 py-1 rounded-full">OFICIAL</span>
+        </div>
+
+        <div class="p-6 md:p-8 grid sm:grid-cols-3 gap-6 items-center">
+          <div class="flex flex-col items-center">
+            <div id="cert-avatar" class="w-28 h-28 rounded-2xl bg-gradient-to-b from-sky-200 to-cyan-300 border-4 border-sky-800 flex items-center justify-center text-6xl shadow-inner">
+              🐳
+            </div>
+            <div class="mt-3 bg-emerald-600 text-white text-xs font-extrabold px-3 py-1 rounded-full uppercase tracking-wider shadow">
+              ✓ Retos Superados
+            </div>
+          </div>
+
+          <div class="sm:col-span-2 space-y-3">
+            <div class="border-b-2 border-sky-200 pb-1">
+              <div class="text-xs font-bold uppercase text-sky-700">Nombre:</div>
+              <div id="cert-name" class="font-display text-2xl font-bold text-sky-950">Nombre Alumno</div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 border-b-2 border-sky-200 pb-2">
+              <div>
+                <div class="text-xs font-bold uppercase text-sky-700">Nivel superado:</div>
+                <div id="cert-level" class="font-bold text-base text-slate-800">Nivel Inicial</div>
+              </div>
+              <div>
+                <div class="text-xs font-bold uppercase text-sky-700">Misión:</div>
+                <div class="font-bold text-base text-teal-800">Barco Cabo Peñas y Océanos</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 pt-1 text-center">
+              <div class="bg-amber-100 border border-amber-400 rounded-xl p-2">
+                <div class="text-[10px] font-bold uppercase text-amber-800">Puntos</div>
+                <div id="cert-score" class="font-display text-xl font-bold text-amber-700">600 pts</div>
+              </div>
+              <div class="bg-sky-100 border border-sky-400 rounded-xl p-2">
+                <div class="text-[10px] font-bold uppercase text-sky-800">Tiempo</div>
+                <div id="cert-time" class="font-display text-xl font-bold text-sky-800">18:30</div>
+              </div>
+              <div class="bg-teal-100 border border-teal-400 rounded-xl p-2">
+                <div class="text-[10px] font-bold uppercase text-teal-800">Fecha</div>
+                <div id="cert-date" class="font-bold text-xs text-teal-900 mt-1">2026</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-sky-900 text-sky-100 px-6 py-3 text-xs flex flex-wrap justify-between items-center gap-2">
+          <span>🚢 Tripulación del Pesquero "Cabo Peñas" • Guardián de los 5 Océanos</span>
+          <span class="font-bold text-amber-300">🦑 Kraken & Cachalote 🐳</span>
+        </div>
+      </div>
+
+      <!-- AVISO Y ENLACE A GOOGLE EARTH PARA INVESTIGAR LOS OCÉANOS DEL MUNDO -->
+      <div class="w-full max-w-2xl mt-6 bg-sky-900/90 border-4 border-emerald-400 rounded-3xl p-6 text-center shadow-xl no-print">
+        <div class="inline-block bg-emerald-400 text-sky-950 font-extrabold text-xs uppercase px-3 py-1 rounded-full mb-2">
+          🚀 Siguiente misión de investigación
+        </div>
+        <h3 class="font-display text-2xl font-bold text-amber-300 mb-2">
+          🌍 Descubre océanos y mares del mundo
+        </h3>
+        <p class="text-sky-100 text-base mb-4">
+          Abre <strong>Google Earth</strong> para viajar por el globo terráqueo, localizar el Mar Cantábrico frente a Asturias y explorar las profundidades de los 5 océanos.
+        </p>
+        <a href="https://earth.google.com/web/" target="_blank" rel="noopener noreferrer" onclick="speakText('Abriendo Google Earth para descubrir océanos y mares del mundo')" class="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-400 to-teal-400 hover:from-emerald-300 hover:to-teal-300 text-sky-950 font-display text-xl font-bold px-8 py-4 rounded-2xl shadow-lg transform hover:scale-105 transition">
+          🌍 Explorar océanos y mares en Google Earth ↗️
+        </a>
+      </div>
+
+      <div class="flex flex-wrap justify-center gap-4 mt-6 no-print">
+        <button onclick="window.print()" class="bg-amber-400 hover:bg-amber-300 text-sky-950 font-display text-lg font-bold px-6 py-3.5 rounded-xl shadow-lg transition">
+          🖨️ Imprimir o Guardar Carnet
+        </button>
+        <button onclick="resetGame()" class="bg-sky-800 hover:bg-sky-700 text-white font-display text-lg font-bold px-6 py-3.5 rounded-xl border-2 border-sky-400 transition">
+          🔄 Volver a jugar
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // --- SÍNTESIS DE VOZ DUA ---
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'es-ES';
+      u.rate = 0.92;
+      u.pitch = 1.05;
+      window.speechSynthesis.speak(u);
+    }
+
+    function stopSpeech() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    // --- ESTADO DEL JUEGO ---
+    let gameState = {
+      name: '',
+      level: 'inicial', // 'inicial' | 'experto'
+      avatar: '🐳',
+      score: 0,
+      currentStep: 0,
+      secondsLeft: 35 * 60 // 35 minutos
+    };
+
+    let selectedAnswers = {};
+    let stepAttempts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+    let timerInterval = null;
+
+    // --- BANCOS DE CONTENIDO POR NIVEL (INICIAL VS EXPERTO) ---
+    const contentByLevel = {
+      inicial: {
+        label: 'Nivel Inicial',
+        r1: [
+          {
+            id: 'r1q1', icon: '👃🚢',
+            text: '1. La parte de <strong>DELANTE</strong> del barco corta las olas. Se llama:',
+            audio: 'Pregunta 1. La parte de delante del barco corta las olas. ¿Cómo se llama? Popa, Proa o Babor.',
+            correct: 'proa',
+            options: [
+              { val: 'popa', label: '⬅️ Popa' },
+              { val: 'proa', label: '➡️ Proa' },
+              { val: 'babor', label: '🔴 Babor' }
+            ]
+          },
+          {
+            id: 'r1q2', icon: '⚙️🚤',
+            text: '2. La parte de <strong>ATRÁS</strong> tiene el motor y el timón. Se llama:',
+            audio: 'Pregunta 2. La parte de atrás tiene el motor y el timón. ¿Cómo se llama? Popa, Estribor o Mástil.',
+            correct: 'popa',
+            options: [
+              { val: 'popa', label: '⬅️ Popa' },
+              { val: 'estribor', label: '🟢 Estribor' },
+              { val: 'mastil', label: '🗼 Mástil' }
+            ]
+          },
+          {
+            id: 'r1q3', icon: '🧠👨‍✈️',
+            text: '3. Es la cabina desde donde conduce el capitán:',
+            audio: 'Pregunta 3. Es la cabina desde donde conduce el capitán. Bodega de hielo, Puente de Mando o Redes.',
+            correct: 'puente',
+            options: [
+              { val: 'bodega', label: '🧊 Bodega de hielo' },
+              { val: 'puente', label: '🧭 Puente de Mando' },
+              { val: 'redes', label: '🕸️ Redes' }
+            ]
+          },
+          {
+            id: 'r1q4', icon: '⬅️🔴',
+            text: '4. Mirando hacia delante, el lado <strong>IZQUIERDO</strong> (luz roja) se llama:',
+            audio: 'Pregunta 4. Mirando hacia delante, el lado izquierdo con luz roja se llama: Estribor, Babor o Proa.',
+            correct: 'babor',
+            options: [
+              { val: 'estribor', label: '➡️ Estribor' },
+              { val: 'babor', label: '⬅️🔴 Babor' },
+              { val: 'proa', label: '⬆️ Proa' }
+            ]
+          }
+        ],
+        r1Hint1: '1.ª Pista: Mira el esquema de arriba: delante está la PROA, detrás está la POPA, arriba el PUENTE DE MANDO y el lado rojo izquierdo es BABOR.',
+        r1Hint2: '2.ª Pista (Solución guiada): 1) Proa, 2) Popa, 3) Puente de Mando, 4) Babor.',
+
+        r3: [
+          {
+            id: 'r3q1', icon: '🔬🦜',
+            text: '1. ¿Qué parte muy dura del calamar encontraron en el estómago del cachalote?',
+            audio: 'Pregunta 1. ¿Qué parte muy dura del calamar encontraron en el estómago del cachalote? Sus huesos, su pico duro o sus aletas.',
+            correct: 'pico',
+            options: [
+              { val: 'huesos', label: '🦴 Sus huesos' },
+              { val: 'pico', label: '🦜 Su pico duro' },
+              { val: 'aletas', label: '🐟 Sus aletas' }
+            ]
+          },
+          {
+            id: 'r3q2', icon: '🐳🔊',
+            text: '2. ¿Para qué hace el cachalote un sonido muy fuerte bajo el agua?',
+            audio: 'Pregunta 2. ¿Para qué hace el cachalote un sonido muy fuerte bajo el agua? Para marear al calamar, para avisar a barcos o para dormir peces.',
+            correct: 'aturdir',
+            options: [
+              { val: 'aturdir', label: '😵 Para marear al calamar' },
+              { val: 'barcos', label: '🚢 Para avisar a barcos' },
+              { val: 'dormir', label: '💤 Para dormir peces' }
+            ]
+          },
+          {
+            id: 'r3q3', icon: '⭕🐳',
+            text: '3. ¿Qué marcas deja el calamar gigante en la piel del cachalote?',
+            audio: 'Pregunta 3. ¿Qué marcas deja el calamar gigante en la piel del cachalote? Rayas de tinta, cicatrices en círculo o manchas de colores.',
+            correct: 'circulos',
+            options: [
+              { val: 'tinta', label: '➖ Rayas de tinta' },
+              { val: 'circulos', label: '⭕ Cicatrices en círculo' },
+              { val: 'colores', label: '🎨 Manchas de colores' }
+            ]
+          }
+        ],
+        r3Hint1: '1.ª Pista: Escucha las 3 escenas: el sonido marea al calamar, sus ventosas dejan círculos y en su estómago queda su pico duro.',
+        r3Hint2: '2.ª Pista (Solución guiada): 1) Su pico duro, 2) Para marear al calamar, 3) Cicatrices en círculo.',
+
+        wsSize: 8,
+        wsWords: [
+          { word: 'PROA', icon: '🚢', r1: 0, c1: 0, r2: 0, c2: 3 },
+          { word: 'POPA', icon: '⚙️', r1: 2, c1: 2, r2: 2, c2: 5 },
+          { word: 'KRAKEN', icon: '🦑', r1: 4, c1: 1, r2: 4, c2: 6 },
+          { word: 'SONAR', icon: '📡', r1: 6, c1: 0, r2: 6, c2: 4 }
+        ],
+
+        puzzlePieces: [
+          { id: 1, icon: '☀️', label: 'Sol', bg: 'bg-sky-500' },
+          { id: 2, icon: '⛵', label: 'Barco', bg: 'bg-sky-600' },
+          { id: 3, icon: '🌊', label: 'Olas', bg: 'bg-sky-700' },
+          { id: 4, icon: '🐳', label: 'Cachalote', bg: 'bg-blue-800' },
+          { id: 5, icon: '💥', label: 'Duelo', bg: 'bg-indigo-800' },
+          { id: 6, icon: '🦑', label: 'Calamar', bg: 'bg-blue-900' }
+        ],
+
+        r6Ocean1: {
+          text: '1. Es el océano <strong>MÁS GRANDE</strong> de la Tierra (donde está la Fosa de las Marianas):',
+          audio: 'Pregunta 1. Es el océano más grande de la Tierra. Océano Atlántico, Océano Pacífico u Océano Ártico.',
+          correct: 'pacifico',
+          options: [
+            { val: 'atlantico', label: '🌊 Océano Atlántico' },
+            { val: 'pacifico', label: '👑 Océano Pacífico' },
+            { val: 'artico', label: '🧊 Océano Ártico' }
+          ]
+        },
+        r6Ocean2: {
+          text: '2. Está en el <strong>Polo Norte</strong>, es el más pequeño y tiene mucho hielo:',
+          audio: 'Pregunta 2. Está en el Polo Norte, es el más pequeño y tiene mucho hielo. Índico, Ártico o Antártico.',
+          correct: 'artico',
+          options: [
+            { val: 'indico', label: '🐠 Océano Índico' },
+            { val: 'artico', label: '🧊 Océano Ártico' },
+            { val: 'antartico', label: '🐧 Océano Antártico' }
+          ]
+        },
+        r6Sum: {
+          title: '3. Suma con plantilla: Un cachalote baja <strong>240 metros</strong> y luego <strong>135 metros</strong> más.',
+          audio: 'Pregunta 3. Suma 240 más 135 metros usando la plantilla de centenas, decenas y unidades.',
+          num1: ['0', '2', '4', '0'],
+          num2: ['0', '1', '3', '5'],
+          correct: '375',
+          options: [
+            { val: '365', label: '📏 365 metros' },
+            { val: '375', label: '📏 375 metros' },
+            { val: '385', label: '📏 385 metros' }
+          ]
+        },
+        r6Mult: {
+          title: '4. Multiplicación como suma sucesiva: Un ojo de calamar mide <strong>30 cm</strong>. ¿Cuánto miden <strong>3 ojos</strong> en fila?',
+          formula: '3 × 30 cm  =  30 + 30 + 30',
+          audio: 'Pregunta 4. Multiplicación como suma sucesiva. Tres ojos de 30 centímetros son 30 más 30 más 30.',
+          parts: [30, 30, 30],
+          correct: '90',
+          options: [
+            { val: '60', label: '📐 60 cm' },
+            { val: '90', label: '📐 90 cm' },
+            { val: '120', label: '📐 120 cm' }
+          ]
+        },
+        r6Hint1: '1.ª Pista: El océano más grande es el Pacífico y el del Polo Norte es el Ártico. En las plantillas suma columna por columna empezando por las Unidades (derecha).',
+        r6Hint2: '2.ª Pista (Solución guiada): 1) Océano Pacífico, 2) Océano Ártico, 3) 240 + 135 = 375 m, 4) 30 + 30 + 30 = 90 cm.'
+      },
+
+      experto: {
+        label: 'Nivel Experto',
+        r1: [
+          {
+            id: 'r1q1', icon: '🧭🌊',
+            text: '1. Parte delantera del buque que abre paso entre las olas del Cantábrico:',
+            audio: 'Pregunta 1. Parte delantera del buque que abre paso entre las olas del Cantábrico. Popa, Proa o Caladero.',
+            correct: 'proa',
+            options: [
+              { val: 'popa', label: '⬅️ Popa' },
+              { val: 'proa', label: '➡️ Proa' },
+              { val: 'caladero', label: '🐟 Caladero' }
+            ]
+          },
+          {
+            id: 'r1q2', icon: '🟢➡️',
+            text: '2. Mirando hacia proa, el costado <strong>DERECHO</strong> del barco (señalizado con luz verde) es:',
+            audio: 'Pregunta 2. Mirando hacia proa, el costado derecho del barco señalizado con luz verde es: Babor, Estribor o Quilla.',
+            correct: 'estribor',
+            options: [
+              { val: 'babor', label: '🔴 Babor' },
+              { val: 'estribor', label: '🟢 Estribor' },
+              { val: 'quilla', label: '⚓ Quilla' }
+            ]
+          },
+          {
+            id: 'r1q3', icon: '🧊🐟',
+            text: '3. Compartimento refrigerado bajo cubierta donde se conserva la captura fresca:',
+            audio: 'Pregunta 3. Compartimento refrigerado bajo cubierta donde se conserva la captura fresca. Puente de mando, Bodega o Mástil.',
+            correct: 'bodega',
+            options: [
+              { val: 'puente', label: '🧭 Puente de mando' },
+              { val: 'bodega', label: '🧊 Bodega' },
+              { val: 'mastil', label: '🗼 Mástil' }
+            ]
+          },
+          {
+            id: 'r1q4', icon: '🪢🆘',
+            text: '4. Nudo marinero de salvamento que forma una gaza fija y nunca se corre ni se aprieta:',
+            audio: 'Pregunta 4. Nudo marinero de salvamento que forma una gaza fija y nunca se corre. Nudo llano, As de guía o Ballestrinque.',
+            correct: 'as',
+            options: [
+              { val: 'llano', label: '🔗 Nudo llano' },
+              { val: 'as', label: '🆘 As de guía' },
+              { val: 'ballestrinque', label: '🪢 Ballestrinque' }
+            ]
+          },
+          {
+            id: 'r1q5', icon: '🗺️🐠',
+            text: '5. Zona del mar rica en pesca donde el "Cabo Peñas" lanza sus redes o palangres:',
+            audio: 'Pregunta 5. Zona del mar rica en pesca donde el Cabo Peñas faena. Caladero, Fosa abisal o Estuario.',
+            correct: 'caladero',
+            options: [
+              { val: 'caladero', label: '🎣 Caladero' },
+              { val: 'fosa', label: '🌑 Fosa abisal' },
+              { val: 'estuario', label: '🏞️ Estuario' }
+            ]
+          }
+        ],
+        r1Hint1: '1.ª Pista: Recuerda que Babor es izquierda (rojo) y Estribor es derecha (verde). El pescado se guarda en la bodega y el nudo de rescate es el As de guía.',
+        r1Hint2: '2.ª Pista (Solución guiada): 1) Proa, 2) Estribor, 3) Bodega, 4) As de guía, 5) Caladero.',
+
+        r3: [
+          {
+            id: 'r3q1', icon: '🔬🦜',
+            text: '1. ¿Qué estructura quitinosa indigerible del calamar hallan los biólogos en el estómago del cachalote?',
+            audio: 'Pregunta 1. ¿Qué estructura quitinosa indigerible del calamar hallan los biólogos en el estómago del cachalote? Su columna vertebral, su pico córneo o sus branquias.',
+            correct: 'pico',
+            options: [
+              { val: 'huesos', label: '🦴 Su columna vertebral' },
+              { val: 'pico', label: '🦜 Su pico córneo' },
+              { val: 'aletas', label: '🐟 Sus branquias' }
+            ]
+          },
+          {
+            id: 'r3q2', icon: '🐳📡',
+            text: '2. ¿Cómo localiza el cachalote a sus presas en la oscuridad absoluta a 1.500 metros?',
+            audio: 'Pregunta 2. ¿Cómo localiza el cachalote a sus presas en la oscuridad absoluta? Mediante ecolocalización con chasquidos sonoros, por luz solar o por el olfato.',
+            correct: 'aturdir',
+            options: [
+              { val: 'aturdir', label: '📡 Por ecolocalización (chasquidos)' },
+              { val: 'barcos', label: '☀️ Aprovechando luz solar' },
+              { val: 'dormir', label: '👃 Por el sentido del olfato' }
+            ]
+          },
+          {
+            id: 'r3q3', icon: '⭕🐳',
+            text: '3. ¿Qué prueba física en la piel del cachalote demuestra sus combates con el Architeuthis (calamar gigante)?',
+            audio: 'Pregunta 3. ¿Qué prueba física en la piel del cachalote demuestra sus combates? Cicatrices circulares de ventosas dentadas, manchas de tinta o aletas rotas.',
+            correct: 'circulos',
+            options: [
+              { val: 'tinta', label: '➖ Manchas permanentes de tinta' },
+              { val: 'circulos', label: '⭕ Cicatrices circulares de ventosas' },
+              { val: 'colores', label: '🎨 Cambios de color en la piel' }
+            ]
+          }
+        ],
+        r3Hint1: '1.ª Pista: Los cefalópodos carecen de huesos pero tienen un pico de quitina; el cachalote usa el sonar (ecolocalización) y las ventosas dejan marcas redondas.',
+        r3Hint2: '2.ª Pista (Solución guiada): 1) Su pico córneo, 2) Por ecolocalización, 3) Cicatrices circulares de ventosas.',
+
+        wsSize: 10,
+        wsWords: [
+          { word: 'CACHALOTE', icon: '🐳', r1: 0, c1: 0, r2: 0, c2: 8 },
+          { word: 'ESTRIBOR', icon: '🟢', r1: 2, c1: 1, r2: 2, c2: 8 },
+          { word: 'VENTOSAS', icon: '⭕', r1: 4, c1: 2, r2: 4, c2: 9 },
+          { word: 'ABISMO', icon: '🌑', r1: 6, c1: 0, r2: 6, c2: 5 },
+          { word: 'SONAR', icon: '📡', r1: 8, c1: 4, r2: 8, c2: 8 },
+          { word: 'PROA', icon: '🚢', r1: 1, c1: 9, r2: 4, c2: 9 }
+        ],
+
+        puzzlePieces: [
+          { id: 1, icon: '☀️', label: 'Sol', bg: 'bg-sky-500' },
+          { id: 2, icon: '⛵', label: 'Barco', bg: 'bg-sky-600' },
+          { id: 3, icon: '🌊', label: 'Olas', bg: 'bg-sky-700' },
+          { id: 4, icon: '🐳', label: 'Cachalote', bg: 'bg-blue-800' },
+          { id: 5, icon: '💥', label: 'Duelo', bg: 'bg-indigo-800' },
+          { id: 6, icon: '🦑', label: 'Calamar', bg: 'bg-blue-900' },
+          { id: 7, icon: '⚓', label: 'Ancla', bg: 'bg-slate-800' },
+          { id: 8, icon: '🐚', label: 'Concha', bg: 'bg-slate-900' },
+          { id: 9, icon: '🪸', label: 'Coral', bg: 'bg-indigo-950' }
+        ],
+
+        r6Ocean1: {
+          text: '1. Océano que baña las costas de Asturias (Mar Cantábrico) y separa Europa de América:',
+          audio: 'Pregunta 1. Océano que baña las costas de Asturias y separa Europa de América. Océano Atlántico, Océano Índico u Océano Pacífico.',
+          correct: 'atlantico',
+          options: [
+            { val: 'atlantico', label: '🌊 Océano Atlántico' },
+            { val: 'indico', label: '🐠 Océano Índico' },
+            { val: 'pacifico', label: '👑 Océano Pacífico' }
+          ]
+        },
+        r6Ocean2: {
+          text: '2. Océano más extenso y profundo del planeta, donde se ubica la Fosa de las Marianas:',
+          audio: 'Pregunta 2. Océano más extenso y profundo del planeta. Océano Ártico, Océano Pacífico u Océano Antártico.',
+          correct: 'pacifico',
+          options: [
+            { val: 'artico', label: '🧊 Océano Ártico' },
+            { val: 'pacifico', label: '👑 Océano Pacífico' },
+            { val: 'antartico', label: '🐧 Océano Antártico' }
+          ]
+        },
+        r6Sum: {
+          title: '3. Suma con plantilla: Un cachalote desciende <strong>1.385 metros</strong> y luego baja <strong>450 metros</strong> más.',
+          audio: 'Pregunta 3. Suma 1.385 más 450 metros usando la plantilla de unidades de millar, centenas, decenas y unidades.',
+          num1: ['1', '3', '8', '5'],
+          num2: ['0', '4', '5', '0'],
+          correct: '1835',
+          options: [
+            { val: '1735', label: '📏 1.735 metros' },
+            { val: '1835', label: '📏 1.835 metros' },
+            { val: '1935', label: '📏 1.935 metros' }
+          ]
+        },
+        r6Mult: {
+          title: '4. Multiplicación como suma sucesiva: Un ojo de calamar gigante mide <strong>30 cm</strong>. ¿Cuánto miden <strong>4 ojos</strong> alineados?',
+          formula: '4 × 30 cm  =  30 + 30 + 30 + 30',
+          audio: 'Pregunta 4. Multiplicación como suma sucesiva. Cuatro ojos de 30 centímetros son 30 más 30 más 30 más 30.',
+          parts: [30, 30, 30, 30],
+          correct: '120',
+          options: [
+            { val: '90', label: '📐 90 cm' },
+            { val: '120', label: '📐 120 cm' },
+            { val: '150', label: '📐 150 cm' }
+          ]
+        },
+        r6Hint1: '1.ª Pista: El Cantábrico pertenece al Océano Atlántico y el más profundo es el Pacífico. En la suma 1.385 + 450 recuerda llevarte 1 en las decenas (8 + 5 = 13).',
+        r6Hint2: '2.ª Pista (Solución guiada): 1) Océano Atlántico, 2) Océano Pacífico, 3) 1.385 + 450 = 1.835 m, 4) 30 + 30 + 30 + 30 = 120 cm.'
+      }
+    };
+
+    // --- CARGA INICIAL ---
+    window.addEventListener('DOMContentLoaded', () => {
+      const saved = localStorage.getItem('krakenGameDUAv2');
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.name && parsed.currentStep > 0) {
+            gameState = parsed;
+            restoreSession();
+          }
+        } catch (e) {}
+      }
+    });
+
+    function saveProgress() {
+      localStorage.setItem('krakenGameDUAv2', JSON.stringify(gameState));
+    }
+
+    function selectLevel(lvl) {
+      gameState.level = lvl;
+      const btnIni = document.getElementById('btn-level-inicial');
+      const btnExp = document.getElementById('btn-level-experto');
+      if (lvl === 'inicial') {
+        btnIni.className = 'p-3.5 rounded-xl font-bold text-left border-2 border-amber-400 bg-amber-500 text-sky-950 transition';
+        btnExp.className = 'p-3.5 rounded-xl font-bold text-left border-2 border-sky-500 bg-sky-950 text-sky-200 hover:border-amber-400 transition';
+      } else {
+        btnExp.className = 'p-3.5 rounded-xl font-bold text-left border-2 border-amber-400 bg-amber-500 text-sky-950 transition';
+        btnIni.className = 'p-3.5 rounded-xl font-bold text-left border-2 border-sky-500 bg-sky-950 text-sky-200 hover:border-amber-400 transition';
+      }
+    }
+
+    function selectAvatar(emoji, btn) {
+      gameState.avatar = emoji;
+      document.querySelectorAll('.avatar-opt').forEach(el => {
+        el.className = 'avatar-opt p-3 rounded-xl bg-sky-950 border-2 border-sky-600 text-center hover:border-amber-400 transition';
+      });
+      btn.className = 'avatar-opt p-3 rounded-xl bg-amber-500/30 border-2 border-amber-400 text-center transition';
+    }
+
+    function startGame() {
+      const nameVal = document.getElementById('input-name').value.trim();
+      if (!nameVal) {
+        document.getElementById('start-error').classList.remove('hidden');
+        speakText('Falta tu nombre. Escríbelo arriba para subir al barco.');
+        return;
+      }
+      gameState.name = nameVal;
+      gameState.score = 0;
+      gameState.secondsLeft = 35 * 60;
+      selectedAnswers = {};
+      stepAttempts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+      saveProgress();
+      setupHeader();
+      startTimer();
+      goToStep(1);
+    }
+
+    function restoreSession() {
+      setupHeader();
+      startTimer();
+      if (gameState.currentStep === 7) {
+        showCertificate();
+      } else {
+        goToStep(gameState.currentStep);
+      }
+    }
+
+    function setupHeader() {
+      document.getElementById('screen-start').classList.add('hidden');
+      document.getElementById('game-header').classList.remove('hidden');
+      document.getElementById('header-name').textContent = gameState.name;
+      document.getElementById('header-level').textContent = contentByLevel[gameState.level].label;
+      document.getElementById('header-avatar').textContent = gameState.avatar;
+      updateScoreDisplay();
+    }
+
+    function updateScoreDisplay() {
+      document.getElementById('header-score').textContent = gameState.score;
+    }
+
+    function addScore(pts) {
+      gameState.score += pts;
+      updateScoreDisplay();
+      saveProgress();
+    }
+
+    function startTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      updateTimerUI();
+      timerInterval = setInterval(() => {
+        if (gameState.secondsLeft > 0) {
+          gameState.secondsLeft--;
+          updateTimerUI();
+          if (gameState.secondsLeft % 10 === 0) saveProgress();
+        } else {
+          clearInterval(timerInterval);
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const mins = Math.floor(gameState.secondsLeft / 60);
+      const secs = gameState.secondsLeft % 60;
+      document.getElementById('timer-display').textContent =
+        `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function goToStep(stepNum) {
+      stopSpeech();
+      gameState.currentStep = stepNum;
+      saveProgress();
+
+      for (let i = 1; i <= 6; i++) {
+        document.getElementById(`step-${i}`).classList.add('hidden');
+      }
+      document.getElementById('screen-certificate').classList.add('hidden');
+
+      const indContainer = document.getElementById('step-indicators');
+      indContainer.innerHTML = '';
+      for (let i = 1; i <= 6; i++) {
+        const dot = document.createElement('span');
+        dot.className = `w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold ${
+          i < stepNum ? 'bg-emerald-400 text-sky-950' :
+          i === stepNum ? 'bg-amber-400 text-sky-950 ring-2 ring-white' :
+          'bg-sky-800 text-sky-400'
+        }`;
+        dot.textContent = i;
+        indContainer.appendChild(dot);
+      }
+
+      document.getElementById(`step-${stepNum}`).classList.remove('hidden');
+
+      if (stepNum === 1) renderStep1();
+      if (stepNum === 2) initMaze();
+      if (stepNum === 3) renderStep3();
+      if (stepNum === 4) initWordSearch();
+      if (stepNum === 5) initPuzzle();
+      if (stepNum === 6) renderStep6();
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // --- UTILIDADES PARA PREGUNTAS Y FALLOS PROGRESIVOS ---
+    function renderQuestionList(containerId, questions) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = questions.map(q => `
+        <div class="bg-sky-900/60 p-5 rounded-2xl border-2 border-sky-600">
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+            <div class="flex items-center gap-3">
+              <span class="text-4xl bg-sky-950 p-2.5 rounded-xl border border-sky-500">${q.icon}</span>
+              <p class="font-bold text-lg text-white">${q.text}</p>
+            </div>
+            <button type="button" onclick="speakText('${q.audio.replace(/'/g, "\\'")}')" class="tts-btn">🔊 Escuchar</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="group-${q.id}">
+            ${q.options.map(opt => `
+              <button type="button" data-val="${opt.val}" onclick="selectCardOption('${q.id}', '${opt.val}', this)" class="dua-option p-3 rounded-xl text-center font-bold text-lg">${opt.label}</button>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function selectCardOption(questionKey, value, btnElement) {
+      selectedAnswers[questionKey] = value;
+      const parent = btnElement.parentElement;
+      parent.querySelectorAll('.dua-option').forEach(btn => {
+        btn.classList.remove('selected', 'correct', 'wrong');
+      });
+      btnElement.classList.add('selected');
+      speakText(btnElement.textContent.replace(/[^\p{L}\p{N}\s.,]/gu, '').trim());
+    }
+
+    function markGroupFeedback(groupId, correctValue) {
+      const group = document.getElementById(groupId);
+      if (!group) return;
+      group.querySelectorAll('.dua-option').forEach(btn => {
+        btn.classList.remove('correct', 'wrong');
+        if (btn.classList.contains('selected')) {
+          if (btn.dataset.val === correctValue) {
+            btn.classList.add('correct');
+          } else {
+            btn.classList.add('wrong');
+          }
+        }
+      });
+    }
+
+    function handleProgressiveFailure(stepNum, fbId, panelId, hint1Id, hint2Id, rescueId, hint1Text, hint2Text) {
+      stepAttempts[stepNum]++;
+      const attempt = stepAttempts[stepNum];
+      const fb = document.getElementById(fbId);
+      const panel = document.getElementById(panelId);
+      const h1 = document.getElementById(hint1Id);
+      const h2 = document.getElementById(hint2Id);
+      const rescue = document.getElementById(rescueId);
+
+      panel.classList.remove('hidden');
+
+      if (attempt === 1) {
+        const msg = 'Intento 1 de 3: Revisa las tarjetas marcadas en rojo y vuelve a intentarlo.';
+        fb.className = 'p-4 rounded-xl mb-4 font-bold text-lg bg-rose-500/20 border-2 border-rose-400 text-rose-200';
+        fb.textContent = '❌ ' + msg;
+        fb.classList.remove('hidden');
+        speakText(msg);
+      } else if (attempt === 2) {
+        const msg = 'Intento 2 de 3: Te hemos activado la 1.ª pista de ayuda abajo.';
+        fb.className = 'p-4 rounded-xl mb-4 font-bold text-lg bg-amber-500/20 border-2 border-amber-400 text-amber-200';
+        fb.textContent = '💡 ' + msg;
+        fb.classList.remove('hidden');
+        h1.textContent = '💡 ' + hint1Text;
+        h1.classList.remove('hidden');
+        speakText(msg + ' ' + hint1Text);
+      } else {
+        const msg = 'Intento 3: Aquí tienes una 2.ª pista. También puedes pulsar Resolver actividad o Pasar a la siguiente.';
+        fb.className = 'p-4 rounded-xl mb-4 font-bold text-lg bg-amber-500/20 border-2 border-amber-400 text-amber-200';
+        fb.textContent = '🧭 ' + msg;
+        fb.classList.remove('hidden');
+        h1.textContent = '💡 ' + hint1Text;
+        h1.classList.remove('hidden');
+        h2.textContent = '🔑 ' + hint2Text;
+        h2.classList.remove('hidden');
+        rescue.classList.remove('hidden');
+        speakText(msg + ' ' + hint2Text);
+      }
+    }
+
+    // --- RETO 1 ---
+    function renderStep1() {
+      const cfg = contentByLevel[gameState.level];
+      renderQuestionList('r1-questions-container', cfg.r1);
+      if (gameState.level === 'experto') {
+        document.getElementById('svg-label-front').textContent = '➡️ PROA';
+        document.getElementById('svg-label-back').textContent = '⬅️ POPA';
+        document.getElementById('svg-label-top').textContent = '🧭 PUENTE';
+      } else {
+        document.getElementById('svg-label-front').textContent = '➡️ DELANTE: PROA';
+        document.getElementById('svg-label-back').textContent = '⬅️ DETRÁS: POPA';
+        document.getElementById('svg-label-top').textContent = '🧠 PUENTE MANDO';
+      }
+    }
+
+    function speakStep1Intro() {
+      speakText('Reto 1. Conoce el barco Cabo Peñas. Responde a las preguntas. Si fallas dos veces recibirás una pista, y al tercer fallo podrás ver una segunda pista, resolverla o pasar de actividad.');
+    }
+
+    function speakBoatMap() {
+      speakText('Esquema del barco Cabo Peñas. Delante está la proa, detrás está la popa, arriba está el puente de mando y a la izquierda babor con luz roja.');
+    }
+
+    function checkStep1() {
+      const cfg = contentByLevel[gameState.level];
+      const fb = document.getElementById('r1-feedback');
+      const allAnswered = cfg.r1.every(q => Boolean(selectedAnswers[q.id]));
+
+      if (!allAnswered) {
+        const msg = 'Faltan preguntas por responder. Toca una tarjeta en cada pregunta.';
+        fb.className = 'p-4 rounded-xl mb-4 font-bold text-lg bg-amber-500/20 border-2 border-amber-400 text-amber-200';
+        fb.textContent = '⚠️ ' + msg;
+        fb.classList.remove('hidden');
+        speakText(msg);
+        return;
+      }
+
+      let allCorrect = true;
+      cfg.r1.forEach(q => {
+        markGroupFeedback(`group-${q.id}`, q.correct);
+        if (selectedAnswers[q.id] !== q.correct) allCorrect = false;
+      });
+
+      if (allCorrect) {
+        const msg = '¡Excelente! Has superado el Reto 1. Pasamos al laberinto submarino.';
+        fb.className = 'p-4 rounded-xl mb-4 font-bold text-lg bg-emerald-500/20 border-2 border-emerald-400 text-emerald-300';
+        fb.textContent = '🎉 ' + msg;
+        fb.classList.remove('hidden');
+        speakText(msg);
+        addScore(100);
+        setTimeout(() => goToStep(2), 1600);
+      } else {
+        handleProgressiveFailure(1, 'r1-feedback', 'r1-progressive-panel', 'r1-hint1-box', 'r1-hint2-box', 'r1-rescue-actions', cfg.r1Hint1, cfg.r1Hint2);
+      }
+    }
+
+    function autoSolveStep1() {
+      const cfg = contentByLevel[gameState.level];
+      cfg.r1.forEach(q => {
+        selectedAnswers[q.id] = q.correct;
+        const group = document.getElementById(`group-${q.id}`);
+        group.querySelectorAll('.dua-option').forEach(btn => {
+          btn.classList.remove('selected', 'wrong');
+          if (btn.dataset.val === q.correct) btn.classList.add('selected', 'correct');
+        });
+      });
+      speakText('Actividad resuelta. Pulsa comprobar para continuar al Reto 2.');
+    }
+
+    // --- RETO 2: LABERINTO SUBMARINO ---
+    const mazeLayoutInicial = [
+      [0,0,0,0,1,0,0,0,0,0],
+      [1,1,1,0,1,0,1,1,1,0],
+      [0,0,0,0,0,0,0,0,1,0],
+      [0,1,1,1,1,1,1,0,1,0],
+      [0,0,0,0,0,0,0,0,0,0],
+      [1,1,1,1,0,1,1,1,1,1],
+      [0,0,0,0,0,0,0,0,0,0],
+      [0,1,1,1,1,1,1,1,1,0],
+      [0,0,0,0,0,0,0,0,0,0],
+      [1,1,1,1,1,1,1,1,0,2]
+    ];
+
+    const mazeLayoutExperto = [
+      [0,0,1,0,0,0,1,0,0,0],
+      [1,0,1,0,1,0,1,0,1,0],
+      [0,0,0,0,1,0,0,0,1,0],
+      [0,1,1,1,1,1,1,0,1,0],
+      [0,0,0,0,0,0,1,0,0,0],
+      [1,1,1,1,1,0,1,1,1,0],
+      [0,0,0,0,1,0,0,0,0,0],
+      [0,1,1,0,1,1,1,1,1,0],
+      [0,1,0,0,0,0,0,0,1,0],
+      [0,0,0,1,1,1,1,0,0,2]
+    ];
+
+    let activeMazeLayout = mazeLayoutInicial;
+    let playerPos = { x: 0, y: 0 };
+    let mazeSolved = false;
+    let mazeHintCells = new Set();
+    let mazeHintsUsed = 0;
+
+    function initMaze() {
+      activeMazeLayout = gameState.level === 'experto' ? mazeLayoutExperto : mazeLayoutInicial;
+      playerPos = { x: 0, y: 0 };
+      mazeSolved = false;
+      mazeHintCells.clear();
+      mazeHintsUsed = 0;
+      document.getElementById('maze-hint-count').textContent = '1';
+      renderMaze();
+    }
+
+    function getShortestMazePath() {
+      const queue = [[playerPos.x, playerPos.y, []]];
+      const visited = new Set([`${playerPos.x},${playerPos.y}`]);
+      const dirs = [[0,1],[1,0],[0,-1],[-1,0]];
+      while (queue.length > 0) {
+        const [cx, cy, path] = queue.shift();
+        if (cx === 9 && cy === 9) return path;
+        for (const [dx, dy] of dirs) {
+          const nx = cx + dx;
+          const ny = cy + dy;
+          const key = `${nx},${ny}`;
+          if (nx >= 0 && nx < 10 && ny >= 0 && ny < 10 && activeMazeLayout[ny][nx] !== 1 && !visited.has(key)) {
+            visited.add(key);
+            queue.push([nx, ny, [...path, [nx, ny]]]);
+          }
+        }
+      }
+      return [];
+    }
+
+    function handleMazeHintClick() {
+      mazeHintsUsed++;
+      const path = getShortestMazePath();
+      if (mazeHintsUsed === 1) {
+        // 1.ª pista: marca los próximos 5 pasos
+        mazeHintCells = new Set(path.slice(0, 5).map(p => `${p[0]},${p[1]}`));
+        document.getElementById('maze-hint-count').textContent = '2';
+        speakText('Primera pista: te ilumino los próximos 5 pasos libres.');
+      } else {
+        // 2.ª pista: marca todo el camino y abre opciones de resolver/pasar
+        mazeHintCells = new Set(path.map(p => `${p[0]},${p[1]}`));
+        document.getElementById('maze-rescue-bar').classList.remove('hidden');
+        speakText('Segunda pista: camino completo marcado hasta el calamar. También puedes resolverlo o pasar al Reto 3.');
+      }
+      renderMaze();
+    }
+
+    function autoSolveMaze() {
+      mazeSolved = true;
+      playerPos = { x: 9, y: 9 };
+      renderMaze();
+      speakText('Laberinto resuelto. Pasamos al Reto 3.');
+      setTimeout(() => goToStep(3), 1000);
+    }
+
+    function renderMaze() {
+      const grid = document.getElementById('maze-grid');
+      grid.innerHTML = '';
+      for (let y = 0; y < 10; y++) {
+        for (let x = 0; x < 10; x++) {
+          const cell = document.createElement('div');
+          const bgDepth = y < 3 ? 'bg-sky-700' : y < 6 ? 'bg-blue-900' : 'bg-indigo-950';
+          const isHint = mazeHintCells.has(`${x},${y}`);
+          cell.className = `w-7 h-7 sm:w-9 sm:h-9 rounded flex items-center justify-center text-lg sm:text-xl ${
+            activeMazeLayout[y][x] === 1 ? 'bg-slate-800 border border-slate-600' : bgDepth
+          } ${isHint ? 'ring-2 ring-amber-300 bg-amber-400/30' : ''}`;
+
+          if (x === playerPos.x && y === playerPos.y) {
+            cell.textContent = '🐳';
+          } else if (activeMazeLayout[y][x] === 1) {
+            cell.textContent = (x + y) % 2 === 0 ? '🪨' : '🧴';
+          } else if (activeMazeLayout[y][x] === 2) {
+            cell.textContent = '🦑';
+            cell.classList.add('ring-2', 'ring-amber-400', 'animate-pulse');
+          } else if (isHint) {
+            cell.textContent = '✨';
+          }
+          grid.appendChild(cell);
+        }
+      }
+    }
+
+    function movePlayer(dx, dy) {
+      if (gameState.currentStep !== 2 || mazeSolved) return;
+      const nx = playerPos.x + dx;
+      const ny = playerPos.y + dy;
+      if (nx >= 0 && nx < 10 && ny >= 0 && ny < 10) {
+        if (activeMazeLayout[ny][nx] === 1) {
+          stepAttempts[2]++;
+          if (stepAttempts[2] === 2) handleMazeHintClick();
+          if (stepAttempts[2] >= 3) {
+            document.getElementById('maze-rescue-bar').classList.remove('hidden');
+            speakText('Has chocado 3 veces. Puedes usar la pista, resolver el laberinto o pasar al Reto 3.');
+          }
+          return;
+        }
+        playerPos = { x: nx, y: ny };
+        mazeHintCells.delete(`${nx},${ny}`);
+        renderMaze();
+        if (activeMazeLayout[ny][nx] === 2) {
+          mazeSolved = true;
+          addScore(100);
+          speakText('¡Conseguido! Has llegado hasta el calamar gigante. Pasamos al reto 3.');
+          setTimeout(() => goToStep(3), 1200);
+        }
+      }
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (gameState.currentStep === 2 && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+        e.preventDefault();
+        if (e.key === 'ArrowUp') movePlayer(0, -1);
+        if (e.key === 'ArrowDown') movePlayer(0, 1);
+        if (e.key === 'ArrowLeft') movePlayer(-1, 0);
+        if (e.key === 'ArrowRight') movePlayer(1, 0);
+      }
+    });
+
+    // --- RETO 3 ---
+    function renderStep3() {
+      const cfg = contentByLevel[gameState.level];
+      renderQuestionList('r3-questions-container', cfg.r3);
+    }
+
+    function playDocScene(num) {
+      const ping = document.getElementById('sonar-ping');
+      const badge = document.getElementById('sim-action-badge');
+      const caption = document.getElementById('doc-caption');
+      const whale = document.getElementById('sim-whale');
+      const squid = document.getElementById('sim-squid');
+
+      ping.classList.add('hidden');
+      whale.style.transform = 'scale(1)';
+      squid.style.transform = 'scale(1)';
+
+      let textToRead = '';
+      if (num === 1) {
+        ping.classList.remove('hidden');
+        whale.style.transform = 'scale(1.2)';
+        badge.textContent = '🔊 ¡SONAR ACTIVO!';
+        textToRead = 'Escena 1. El cachalote emite potentes chasquidos de ecolocalización para localizar y aturdir al calamar gigante en la oscuridad.';
+      } else if (num === 2) {
+        squid.style.transform = 'scale(1.25) rotate(-10deg)';
+        badge.textContent = '⭕ ¡VENTOSAS!';
+        textToRead = 'Escena 2. El calamar gigante se defiende con sus tentáculos con ventosas dentadas y deja cicatrices circulares en la piel del cachalote.';
+      } else if (num === 3) {
+        badge.textContent = '🔬 PICO CÓRNEO';
+        textToRead = 'Escena 3. Los científicos descubrieron estos duelos al hallar picos duros de calamar gigante dentro del estómago de los cachalotes.';
+      }
+      caption.textContent = textToRead;
+      speakText(textToRead);
+    }
+
+    function checkStep3() {
+      const cfg = contentByLevel[gameState.level];
+      const fb = document.getElementById('r3-feedback');
+      const allAnswered = cfg.r3.every(q => Boolean(selectedAnswers[q.id]));
+
+      if (!allAnswered) {
+        const msg = 'Faltan preguntas por responder. Toca una tarjeta en cada pregunta.';
+        fb.className = 'p-4 rounded-xl mb-4 font-bold text-lg bg-amber-500/20 border-2 border-amber-400 text-amber-200';
+        fb.textContent = '⚠️ ' + msg;
+        fb.classList.remove('hidden');
+        speakText(msg);
+        return;
+      }
+
+      let allCorrect = true;
+      cfg.r3.forEach(q => {
+        markGroupFeedback(`group-${q.id}`, q.correct);
+        if (selectedAnswers[q.id] !== q.correct) allCorrect = false;
+      });
+
+      if (allCorrect) {
+        const msg = '¡Genial! Has superado el Reto 3. Pasamos a la sopa de letras.';
+        fb.className = 'p-4 rounded-xl mb-4 font-bold text-lg bg-emerald-500/20 border-2 border-emerald-400 text-emerald-300';
+        fb.textContent = '🎉 ' + msg;
+        fb.classList.remove('hidden');
+        speakText(msg);
+        addScore(100);
+        setTimeout(() => goToStep(4), 1600);
+      } else {
+        handleProgressiveFailure(3, 'r3-feedback', 'r3-progressive-panel', 'r3-hint1-box', 'r3-hint2-box', 'r3-rescue-actions', cfg.r3Hint1, cfg.r3Hint2);
+      }
+    }
+
+    function autoSolveStep3() {
+      const cfg = contentByLevel[gameState.level];
+      cfg.r3.forEach(q => {
+        selectedAnswers[q.id] = q.correct;
+        const group = document.getElementById(`group-${q.id}`);
+        group.querySelectorAll('.dua-option').forEach(btn => {
+          btn.classList.remove('selected', 'wrong');
+          if (btn.dataset.val === q.correct) btn.classList.add('selected', 'correct');
+        });
+      });
+      speakText('Actividad resuelta. Pulsa comprobar para pasar al Reto 4.');
+    }
+
+    // --- RETO 4: SOPA DE LETRAS ---
+    let wsMatrix = [];
+    let wsStartCell = null;
+    let foundWords = [];
+    let wsWordHintLevel = {};
+
+    function initWordSearch() {
+      const cfg = contentByLevel[gameState.level];
+      const size = cfg.wsSize;
+      const letters = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ';
+      wsMatrix = Array.from({ length: size }, () =>
+        Array.from({ length: size }, () => letters[Math.floor(Math.random() * letters.length)])
+      );
+      foundWords = [];
+      wsStartCell = null;
+      wsWordHintLevel = {};
+
+      cfg.wsWords.forEach(item => {
+        for (let i = 0; i < item.word.length; i++) {
+          const r = item.r1 === item.r2 ? item.r1 : item.r1 + i;
+          const c = item.c1 === item.c2 ? item.c1 : item.c1 + i;
+          wsMatrix[r][c] = item.word[i];
+        }
+      });
+
+      renderWordSearch();
+    }
+
+    function giveWordSearchHint(wordStr) {
+      const cfg = contentByLevel[gameState.level];
+      const item = cfg.wsWords.find(w => w.word === wordStr);
+      if (!item || foundWords.includes(wordStr)) return;
+
+      wsWordHintLevel[wordStr] = (wsWordHintLevel[wordStr] || 0) + 1;
+      const startBtn = document.getElementById(`ws-${item.r1}-${item.c1}`);
+      const endBtn = document.getElementById(`ws-${item.r2}-${item.c2}`);
+      const hintBox = document.getElementById('ws-hint-text');
+
+      if (wsWordHintLevel[wordStr] === 1) {
+        if (startBtn) startBtn.classList.add('ring-4', 'ring-amber-300', 'bg-sky-600');
+        hintBox.textContent = `💡 1.ª Pista (${item.word}): Te hemos iluminado su primera letra (${item.word[0]}).`;
+        speakText(`Primera pista para ${item.word}. Te he iluminado su primera letra.`);
+      } else {
+        if (startBtn) startBtn.classList.add('ring-4', 'ring-amber-300', 'bg-sky-600');
+        if (endBtn) endBtn.classList.add('ring-4', 'ring-emerald-300', 'bg-sky-600');
+        hintBox.textContent = `🔑 2.ª Pista (${item.word}): Iluminada la primera letra (${item.word[0]}) y la última (${item.word[item.word.length - 1]}).`;
+        document.getElementById('ws-rescue-bar').classList.remove('hidden');
+        speakText(`Segunda pista para ${item.word}. Tienes iluminada la primera y la última letra.`);
+      }
+      hintBox.classList.remove('hidden');
+    }
+
+    function autoSolveWordSearch() {
+      const cfg = contentByLevel[gameState.level];
+      cfg.wsWords.forEach(match => {
+        if (!foundWords.includes(match.word)) {
+          foundWords.push(match.word);
+          for (let i = 0; i < match.word.length; i++) {
+            const mr = match.r1 === match.r2 ? match.r1 : match.r1 + i;
+            const mc = match.c1 === match.c2 ? match.c1 : match.c1 + i;
+            const el = document.getElementById(`ws-${mr}-${mc}`);
+            if (el) el.className = 'w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-emerald-400 text-sky-950 font-black text-sm sm:text-base border border-emerald-200';
+          }
+          const li = document.getElementById(`word-item-${match.word}`);
+          if (li) {
+            li.className = 'px-3 py-2 rounded-xl bg-emerald-500/30 border-2 border-emerald-400 text-emerald-300 line-through flex items-center justify-between';
+            li.innerHTML = `<span class="flex items-center gap-2"><span>${match.icon}</span><span>${match.word}</span></span><span>✅</span>`;
+          }
+        }
+      });
+      document.getElementById('btn-step4-next').classList.remove('hidden');
+      speakText('Sopa de letras resuelta. Pulsa el botón verde para pasar al puzle.');
+    }
+
+    function renderWordSearch() {
+      const cfg = contentByLevel[gameState.level];
+      const size = cfg.wsSize;
+      const grid = document.getElementById('wordsearch-grid');
+      grid.style.gridTemplateColumns = `repeat(${size}, minmax(0, 1fr))`;
+      grid.innerHTML = '';
+
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const btn = document.createElement('button');
+          btn.id = `ws-${r}-${c}`;
+          btn.textContent = wsMatrix[r][c];
+          btn.className = 'w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-sky-900 hover:bg-sky-700 font-bold text-sm sm:text-base text-white border border-sky-600 transition';
+          btn.onclick = () => handleWsClick(r, c);
+          grid.appendChild(btn);
+        }
+      }
+
+      const list = document.getElementById('word-list');
+      list.innerHTML = cfg.wsWords.map(w => `
+        <li id="word-item-${w.word}" class="px-3 py-2 rounded-xl bg-sky-950 border-2 border-sky-600 flex items-center justify-between gap-2">
+          <span class="flex items-center gap-2">
+            <span class="text-xl">${w.icon}</span>
+            <span>${w.word}</span>
+          </span>
+          <div class="flex gap-1.5">
+            <button type="button" onclick="giveWordSearchHint('${w.word}')" class="bg-sky-600 hover:bg-sky-500 text-white px-2 py-0.5 rounded-full text-xs font-bold" title="Ver pista">💡</button>
+            <button type="button" onclick="speakText('${w.word}')" class="bg-amber-400 hover:bg-amber-300 text-sky-950 px-2 py-0.5 rounded-full text-xs font-bold" title="Escuchar">🔊</button>
+          </div>
+        </li>
+      `).join('');
+    }
+
+    function handleWsClick(r, c) {
+      const cfg = contentByLevel[gameState.level];
+      const cellBtn = document.getElementById(`ws-${r}-${c}`);
+      if (!wsStartCell) {
+        wsStartCell = { r, c };
+        cellBtn.classList.add('bg-amber-400', 'text-sky-950');
+      } else {
+        const s = wsStartCell;
+        document.getElementById(`ws-${s.r}-${s.c}`).classList.remove('bg-amber-400', 'text-sky-950');
+        wsStartCell = null;
+
+        const match = cfg.wsWords.find(w =>
+          !foundWords.includes(w.word) &&
+          ((w.r1 === s.r && w.c1 === s.c && w.r2 === r && w.c2 === c) ||
+           (w.r2 === s.r && w.c2 === s.c && w.r1 === r && w.c1 === c))
+        );
+
+        if (match) {
+          foundWords.push(match.word);
+          speakText('¡Encontraste ' + match.word + '!');
+          for (let i = 0; i < match.word.length; i++) {
+            const mr = match.r1 === match.r2 ? match.r1 : match.r1 + i;
+            const mc = match.c1 === match.c2 ? match.c1 : match.c1 + i;
+            const el = document.getElementById(`ws-${mr}-${mc}`);
+            el.className = 'w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-emerald-400 text-sky-950 font-black text-sm sm:text-base border border-emerald-200';
+          }
+          const li = document.getElementById(`word-item-${match.word}`);
+          li.className = 'px-3 py-2 rounded-xl bg-emerald-500/30 border-2 border-emerald-400 text-emerald-300 line-through flex items-center justify-between';
+          li.innerHTML = `<span class="flex items-center gap-2"><span>${match.icon}</span><span>${match.word}</span></span><span>✅</span>`;
+
+          if (foundWords.length === cfg.wsWords.length) {
+            addScore(100);
+            speakText('¡Enhorabuena! Has encontrado todas las palabras. Pulsa el botón verde para seguir.');
+            document.getElementById('btn-step4-next').classList.remove('hidden');
+          }
+        } else {
+          stepAttempts[4]++;
+          if (stepAttempts[4] === 2) {
+            const nextWord = cfg.wsWords.find(w => !foundWords.includes(w.word));
+            if (nextWord) giveWordSearchHint(nextWord.word);
+          } else if (stepAttempts[4] >= 3) {
+            document.getElementById('ws-rescue-bar').classList.remove('hidden');
+            speakText('Llevas 3 intentos fallidos. Puedes usar las bombillas de pista, resolver la sopa o pasar al Reto 5.');
+          }
+        }
+      }
+    }
+
+    // --- RETO 5: PUZLE VISUAL ---
+    let currentPuzzle = [];
+    let selectedPieceIndex = null;
+    let puzzleCompleted = false;
+    let puzzleHintsUsed = 0;
+
+    function initPuzzle() {
+      const cfg = contentByLevel[gameState.level];
+      currentPuzzle = [...cfg.puzzlePieces].sort(() => Math.random() - 0.5);
+      if (currentPuzzle.every((p, idx) => p.id === idx + 1)) {
+        [currentPuzzle[0], currentPuzzle[1]] = [currentPuzzle[1], currentPuzzle[0]];
+      }
+      selectedPieceIndex = null;
+      puzzleCompleted = false;
+      puzzleHintsUsed = 0;
+
+      const refGrid = document.getElementById('puzzle-reference-grid');
+      refGrid.innerHTML = cfg.puzzlePieces.map(p => `
+        <div class="p-2 bg-sky-800 rounded">${p.id} ${p.icon}</div>
+      `).join('');
+
+      renderPuzzle();
+    }
+
+    function handlePuzzleHint() {
+      if (puzzleCompleted) return;
+      puzzleHintsUsed++;
+      const wrongIdx = currentPuzzle.findIndex((p, idx) => p.id !== idx + 1);
+      if (wrongIdx !== -1) {
+        const targetIdx = currentPuzzle.findIndex(p => p.id === wrongIdx + 1);
+        const temp = currentPuzzle[wrongIdx];
+        currentPuzzle[wrongIdx] = currentPuzzle[targetIdx];
+        currentPuzzle[targetIdx] = temp;
+        selectedPieceIndex = null;
+        renderPuzzle();
+        speakText(`Te he colocado la pieza número ${wrongIdx + 1} en su sitio.`);
+        checkPuzzleSolved();
+      }
+      if (puzzleHintsUsed >= 2 && !puzzleCompleted) {
+        document.getElementById('puzzle-rescue-bar').classList.remove('hidden');
+      }
+    }
+
+    function autoSolvePuzzle() {
+      const cfg = contentByLevel[gameState.level];
+      currentPuzzle = [...cfg.puzzlePieces];
+      selectedPieceIndex = null;
+      renderPuzzle();
+      checkPuzzleSolved();
+    }
+
+    function renderPuzzle() {
+      const board = document.getElementById('puzzle-board');
+      board.innerHTML = '';
+      currentPuzzle.forEach((piece, index) => {
+        const isCorrectPos = piece.id === index + 1;
+        const div = document.createElement('button');
+        div.className = `${piece.bg} h-24 rounded-xl flex flex-col items-center justify-center p-1 border-4 transition ${
+          selectedPieceIndex === index ? 'border-amber-400 scale-95 ring-2 ring-amber-300' :
+          isCorrectPos ? 'border-emerald-400' : 'border-white/25 hover:border-purple-300'
+        }`;
+        div.innerHTML = `
+          <div class="w-full flex justify-between items-center px-1">
+            <span class="text-xs font-black bg-black/50 px-1.5 rounded text-amber-300">${piece.id}</span>
+            ${isCorrectPos ? '<span class="text-xs">✅</span>' : ''}
+          </div>
+          <span class="text-3xl">${piece.icon}</span>
+          <span class="text-xs font-bold text-white mt-0.5">${piece.label}</span>
+        `;
+        div.onclick = () => handlePieceClick(index);
+        board.appendChild(div);
+      });
+    }
+
+    function handlePieceClick(index) {
+      if (puzzleCompleted) return;
+      if (selectedPieceIndex === null) {
+        selectedPieceIndex = index;
+        renderPuzzle();
+      } else {
+        const temp = currentPuzzle[selectedPieceIndex];
+        currentPuzzle[selectedPieceIndex] = currentPuzzle[index];
+        currentPuzzle[index] = temp;
+        selectedPieceIndex = null;
+        renderPuzzle();
+
+        const isSolved = currentPuzzle.every((p, idx) => p.id === idx + 1);
+        if (!isSolved) {
+          stepAttempts[5]++;
+          if (stepAttempts[5] === 6) {
+            handlePuzzleHint();
+          } else if (stepAttempts[5] >= 9) {
+            document.getElementById('puzzle-rescue-bar').classList.remove('hidden');
+          }
+        }
+        checkPuzzleSolved();
+      }
+    }
+
+    function checkPuzzleSolved() {
+      const isSolved = currentPuzzle.every((p, idx) => p.id === idx + 1);
+      if (isSolved && !puzzleCompleted) {
+        puzzleCompleted = true;
+        addScore(100);
+        const msg = '¡Puzle completado! Pulsa el botón morado para ir al Reto Final.';
+        document.getElementById('puzzle-msg').innerHTML = `<span class="text-emerald-300 font-bold">🎉 ${msg}</span>`;
+        speakText(msg);
+        document.getElementById('btn-step5-next').classList.remove('hidden');
+      }
+    }
+
+    // --- RETO 6: OCÉANOS Y PLANTILLAS DE OPERACIONES ---
+    function renderStep6() {
+      const cfg = contentByLevel[gameState.level];
+      const container = document.getElementById('r6-questions-container');
+
+      container.innerHTML = `
+        <!-- Pregunta 6.1 -->
+        <div class="bg-sky-900/60 p-5 rounded-2xl border-2 border-sky-600">
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+            <div class="flex items-center gap-3">
+              <span class="text-4xl bg-sky-950 p-2.5 rounded-xl border border-sky-500">🌍🌊</span>
+              <p class="font-bold text-lg text-white">${cfg.r6Ocean1.text}</p>
+            </div>
+            <button type="button" onclick="speakText('${cfg.r6Ocean1.audio.replace(/'/g, "\\'")}')" class="tts-btn">🔊 Escuchar</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="group-r6q1">
+            ${cfg.r6Ocean1.options.map(opt => `
+              <button type="button" data-val="${opt.val}" onclick="selectCardOption('r6q1', '${opt.val}', this)" class="dua-option p-3 rounded-xl text-center font-bold text-lg">${opt.label}</button>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Pregunta 6.2 -->
+        <div class="bg-sky-900/60 p-5 rounded-2xl border-2 border-sky-600">
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+            <div class="flex items-center gap-3">
+              <span class="text-4xl bg-sky-950 p-2.5 rounded-xl border border-sky-500">🧭🌐</span>
+              <p class="font-bold text-lg text-white">${cfg.r6Ocean2.text}</p>
+            </div>
+            <button type="button" onclick="speakText('${cfg.r6Ocean2.audio.replace(/'/g, "\\'")}')" class="tts-btn">🔊 Escuchar</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="group-r6q2">
+            ${cfg.r6Ocean2.options.map(opt => `
+              <button type="button" data-val="${opt.val}" onclick="selectCardOption('r6q2', '${opt.val}', this)" class="dua-option p-3 rounded-xl text-center font-bold text-lg">${opt.label}</button>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Pregunta 6.3: PLANTILLA DE SUMA POSICIONAL -->
+        <div class="bg-sky-900/60 p-5 rounded-2xl border-2 border-sky-600">
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+            <div class="flex items-center gap-3">
+              <span class="text-4xl bg-sky-950 p-2.5 rounded-xl border border-sky-500">🐳⬇️</span>
+              <p class="font-bold text-lg text-white">${cfg.r6Sum.title}</p>
+            </div>
+            <button type="button" onclick="speakText('${cfg.r6Sum.audio.replace(/'/g, "\\'")}')" class="tts-btn">🔊 Escuchar</button>
+          </div>
+
+          <!-- Plantilla visual UM - C - D - U -->
+          <div class="bg-sky-950/90 border-2 border-sky-500 rounded-2xl p-4 mb-4 max-w-md mx-auto">
+            <div class="text-xs font-bold uppercase text-amber-300 text-center mb-2">📐 Plantilla de Suma (escribe de derecha a izquierda)</div>
+            <div class="grid grid-cols-5 gap-2 items-center justify-items-center text-center">
+              <div></div>
+              <div class="text-xs font-black text-sky-300">UM</div>
+              <div class="text-xs font-black text-sky-300">C</div>
+              <div class="text-xs font-black text-sky-300">D</div>
+              <div class="text-xs font-black text-amber-300">U</div>
+
+              <div class="font-bold text-slate-400"></div>
+              <div class="math-grid-cell flex items-center justify-center bg-slate-900 border-slate-600">${cfg.r6Sum.num1[0]}</div>
+              <div class="math-grid-cell flex items-center justify-center bg-slate-900 border-slate-600">${cfg.r6Sum.num1[1]}</div>
+              <div class="math-grid-cell flex items-center justify-center bg-slate-900 border-slate-600">${cfg.r6Sum.num1[2]}</div>
+              <div class="math-grid-cell flex items-center justify-center bg-slate-900 border-slate-600">${cfg.r6Sum.num1[3]}</div>
+
+              <div class="font-black text-2xl text-amber-400">+</div>
+              <div class="math-grid-cell flex items-center justify-center bg-slate-900 border-slate-600">${cfg.r6Sum.num2[0]}</div>
+              <div class="math-grid-cell flex items-center justify-center bg-slate-900 border-slate-600">${cfg.r6Sum.num2[1]}</div>
+              <div class="math-grid-cell flex items-center justify-center bg-slate-900 border-slate-600">${cfg.r6Sum.num2[2]}</div>
+              <div class="math-grid-cell flex items-center justify-center bg-slate-900 border-slate-600">${cfg.r6Sum.num2[3]}</div>
+
+              <div class="col-span-5 w-full border-t-2 border-amber-400 my-1"></div>
+
+              <div class="font-black text-2xl text-emerald-400">=</div>
+              <input id="tpl-sum-0" type="text" maxlength="1" placeholder="?" class="math-grid-cell" />
+              <input id="tpl-sum-1" type="text" maxlength="1" placeholder="?" class="math-grid-cell" />
+              <input id="tpl-sum-2" type="text" maxlength="1" placeholder="?" class="math-grid-cell" />
+              <input id="tpl-sum-3" type="text" maxlength="1" placeholder="?" class="math-grid-cell" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="group-r6q3">
+            ${cfg.r6Sum.options.map(opt => `
+              <button type="button" data-val="${opt.val}" onclick="selectCardOption('r6q3', '${opt.val}', this)" class="dua-option p-3 rounded-xl text-center font-bold text-lg">${opt.label}</button>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Pregunta 6.4: PLANTILLA DE MULTIPLICACIÓN COMO SUMA SUCESIVA -->
+        <div class="bg-sky-900/60 p-5 rounded-2xl border-2 border-sky-600">
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+            <div class="flex items-center gap-3">
+              <span class="text-4xl bg-sky-950 p-2.5 rounded-xl border border-sky-500">👁️🍽️</span>
+              <p class="font-bold text-lg text-white">${cfg.r6Mult.title}</p>
+            </div>
+            <button type="button" onclick="speakText('${cfg.r6Mult.audio.replace(/'/g, "\\'")}')" class="tts-btn">🔊 Escuchar</button>
+          </div>
+
+          <!-- Plantilla visual de suma sucesiva -->
+          <div class="bg-sky-950/90 border-2 border-sky-500 rounded-2xl p-4 mb-4 max-w-lg mx-auto text-center">
+            <div class="text-xs font-bold uppercase text-amber-300 mb-2">📐 Plantilla de Suma Sucesiva</div>
+            <div class="text-base font-bold text-sky-200 mb-3">${cfg.r6Mult.formula}</div>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              ${cfg.r6Mult.parts.map((p, idx) => `
+                <div class="bg-slate-900 border-2 border-sky-500 rounded-xl px-3 py-2">
+                  <div class="text-xs text-sky-300">Ojo ${idx + 1} 👁️</div>
+                  <div class="font-black text-xl text-white">${p}</div>
+                </div>
+                ${idx < cfg.r6Mult.parts.length - 1 ? '<span class="text-2xl font-black text-amber-400">+</span>' : ''}
+              `).join('')}
+              <span class="text-2xl font-black text-emerald-400">=</span>
+              <input id="tpl-mult-res" type="text" maxlength="4" placeholder="?" class="w-20 h-12 text-center font-black text-xl rounded-xl bg-sky-900 border-2 border-emerald-400 text-white focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="group-r6q4">
+            ${cfg.r6Mult.options.map(opt => `
+              <button type="button" data-val="${opt.val}" onclick="selectCardOption('r6q4', '${opt.val}', this)" class="dua-option p-3 rounded-xl text-center font-bold text-lg">${opt.label}</button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function checkStep6() {
+      const cfg = contentByLevel[gameState.level];
+      const fb = document.getElementById('r6-feedback');
+      const { r6q1, r6q2, r6q3, r6q4 } = selectedAnswers;
+
+      if (!r6q1 || !r6q2 || !r6q3 || !r6q4) {
+        const msg = 'Faltan preguntas por responder. Toca una tarjeta en cada pregunta.';
+        fb.className = 'p-4 rounded-xl mb-4 font-bold text-lg bg-amber-500/20 border-2 border-amber-400 text-amber-200';
+        fb.textContent = '⚠️ ' + msg;
+        fb.classList.remove('hidden');
+        speakText(msg);
+        return;
+      }
+
+      markGroupFeedback('group-r6q1', cfg.r6Ocean1.correct);
+      markGroupFeedback('group-r6q2', cfg.r6Ocean2.correct);
+      markGroupFeedback('group-r6q3', cfg.r6Sum.correct);
+      markGroupFeedback('group-r6q4', cfg.r6Mult.correct);
+
+      if (r6q1 === cfg.r6Ocean1.correct && r6q2 === cfg.r6Ocean2.correct && r6q3 === cfg.r6Sum.correct && r6q4 === cfg.r6Mult.correct) {
+        addScore(100);
+        finishWithCertificate();
+      } else {
+        handleProgressiveFailure(6, 'r6-feedback', 'r6-progressive-panel', 'r6-hint1-box', 'r6-hint2-box', 'r6-rescue-actions', cfg.r6Hint1, cfg.r6Hint2);
+      }
+    }
+
+    function autoSolveStep6() {
+      const cfg = contentByLevel[gameState.level];
+      const answers = {
+        r6q1: cfg.r6Ocean1.correct,
+        r6q2: cfg.r6Ocean2.correct,
+        r6q3: cfg.r6Sum.correct,
+        r6q4: cfg.r6Mult.correct
+      };
+      Object.entries(answers).forEach(([qId, val]) => {
+        selectedAnswers[qId] = val;
+        const group = document.getElementById(`group-${qId}`);
+        group.querySelectorAll('.dua-option').forEach(btn => {
+          btn.classList.remove('selected', 'wrong');
+          if (btn.dataset.val === val) btn.classList.add('selected', 'correct');
+        });
+      });
+
+      // Rellenar también las plantillas visuales
+      const paddedSum = cfg.r6Sum.correct.padStart(4, '0');
+      for (let i = 0; i < 4; i++) {
+        const cell = document.getElementById(`tpl-sum-${i}`);
+        if (cell) cell.value = paddedSum[i];
+      }
+      const multInput = document.getElementById('tpl-mult-res');
+      if (multInput) multInput.value = cfg.r6Mult.correct;
+
+      speakText('Actividad resuelta con las plantillas completas. Pulsa Conseguir mi carnet.');
+    }
+
+    function finishWithCertificate() {
+      clearInterval(timerInterval);
+      gameState.currentStep = 7;
+      saveProgress();
+      showCertificate();
+    }
+
+    // --- PANTALLA FINAL: CARNET Y GOOGLE EARTH ---
+    function showCertificate() {
+      for (let i = 1; i <= 6; i++) {
+        document.getElementById(`step-${i}`).classList.add('hidden');
+      }
+      document.getElementById('game-header').classList.add('hidden');
+      document.getElementById('screen-certificate').classList.remove('hidden');
+
+      document.getElementById('cert-name').textContent = gameState.name;
+      document.getElementById('cert-level').textContent = contentByLevel[gameState.level].label;
+      document.getElementById('cert-avatar').textContent = gameState.avatar;
+      document.getElementById('cert-score').textContent = `${gameState.score} pts`;
+
+      const usedSeconds = (35 * 60) - gameState.secondsLeft;
+      const mins = Math.floor(usedSeconds / 60);
+      const secs = usedSeconds % 60;
+      document.getElementById('cert-time').textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')} min`;
+
+      const today = new Date();
+      document.getElementById('cert-date').textContent = today.toLocaleDateString('es-ES');
+      speakText('¡Felicidades ' + gameState.name + '! Ya tienes tu Carnet de Experto en Naturaleza. Pulsa el botón de Google Earth para descubrir océanos y mares del mundo, o vuelve a jugar.');
+    }
+
+    function resetGame() {
+      stopSpeech();
+      localStorage.removeItem('krakenGameDUAv2');
+      location.reload();
+    }
+  </script>
+</body>
+</html>
